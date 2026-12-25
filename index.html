@@ -476,8 +476,8 @@
         const STORAGE_KEY = 'casona_cabanas_pms_v3';
         const SUPABASE_URL = 'https://ezuswlhbhlvkpuqbbfpk.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_secret_gJcW8TRWfCn6OX9DFFS30g_PYrXjbil';
-        const supabaseClient = (SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY !== 'sb_secret_gJcW8TRWfCn6OX9DFFS30g_PYrXjbil')
-            ? window.supabase.createClient('https://ezuswlhbhlvkpuqbbfpk.supabase.co', 'sb_secret_gJcW8TRWfCn6OX9DFFS30g_PYrXjbil')
+        const supabaseClient = (SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY !== 'TU_SUPABASE_ANON_KEY')
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
             : null;
 
         let appData = { casona: [], cabanas: [], events: [], guests: [] };
