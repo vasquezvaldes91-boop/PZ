@@ -748,24 +748,40 @@
 
         const getEventName = (id) => (appData.events.find(e => e.id === id)?.name) || 'Particular';
         const formatEventRange = (ev) => ev.startDate === ev.endDate ? ev.startDate : `${ev.startDate} al ${ev.endDate}`;
+        const escapeHtml = (value) => String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
 
         const populateEventSelects = () => {
-            const opts = `<option value="">Sin evento / Particular</option>` + appData.events.map(e =>
-                `<option value="${e.id}">${e.name} (${formatEventRange(e)})</option>`
-            ).join('');
-            document.getElementById('g-event').innerHTML = opts;
+            const guestEventEl = document.getElementById('g-event');
+            if (guestEventEl) {
+                const prevEvent = guestEventEl.value;
+                guestEventEl.innerHTML = `<option value="">Sin evento / Particular</option>` +
+                    appData.events.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)}</option>`).join('');
+                guestEventEl.value = prevEvent || '';
+            }
 
             const filterEl = document.getElementById('filter-guest-event');
-            const prev = filterEl.value;
-            filterEl.innerHTML = `<option value="Todos">Todos los eventos</option><option value="__NONE__">Sin evento / Particular</option>` +
-                appData.events.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
-            filterEl.value = prev || 'Todos';
+            if (filterEl) {
+                const prev = filterEl.value;
+                filterEl.innerHTML = `<option value="Todos">Todos los eventos</option><option value="__NONE__">Sin evento / Particular</option>` +
+                    appData.events.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)}</option>`).join('');
+                filterEl.value = prev || 'Todos';
+            }
 
-            const lodOpts = [
-                ...appData.casona.map(r => `<option value="${r.name}">${r.name} (Compartida 4)</option>`),
-                ...appData.cabanas.map(c => `<option value="${c.name}">${c.name} (Privada 2)</option>`)
-            ].join('');
-            document.getElementById('g-lodging').innerHTML = lodOpts;
+            const lodgingEl = document.getElementById('g-lodging');
+            if (lodgingEl) {
+                const prevLodging = lodgingEl.value;
+                const lodOpts = [
+                    ...appData.casona.map(r => `<option value="${escapeHtml(r.name)}">${escapeHtml(r.name)} (Compartida 4)</option>`),
+                    ...appData.cabanas.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)} (Privada 2)</option>`)
+                ].join('');
+                lodgingEl.innerHTML = lodOpts;
+                if (prevLodging) lodgingEl.value = prevLodging;
+            }
         };
 
         const renderDashboard = () => {
@@ -790,12 +806,12 @@
             document.getElementById('list-upcoming-events').innerHTML = upcoming.length ? upcoming.map(e => {
                 const count = appData.guests.filter(g => g.eventId === e.id).length;
                 return `
-                    <div onclick="openEventGuestsModal('${e.id}')" class="p-4 flex items-center justify-between hover:bg-stone-50 cursor-pointer">
+                    <div onclick="openEventGuestsModal('${escapeHtml(e.id)}')" class="p-4 flex items-center justify-between hover:bg-stone-50 cursor-pointer">
                         <div>
-                            <p class="font-semibold text-sm text-stone-900">${e.name}</p>
-                            <p class="text-xs text-stone-500">${formatEventRange(e)} • ${count} huéspedes</p>
+                            <p class="font-semibold text-sm text-stone-900">${escapeHtml(e.name)}</p>
+                            <p class="text-xs text-stone-500">${escapeHtml(formatEventRange(e))} • ${count} huéspedes</p>
                         </div>
-                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">${e.status}</span>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">${escapeHtml(e.status)}</span>
                     </div>`;
             }).join('') : `<div class="p-6 text-center text-xs text-stone-400">No hay eventos activos.</div>`;
         };
@@ -804,22 +820,24 @@
             document.getElementById('events-grid').innerHTML = appData.events.map(ev => {
                 const evGuests = appData.guests.filter(g => g.eventId === ev.id);
                 const alerts = evGuests.filter(g => g.diet !== 'Estándar').length;
+                const safeId = escapeHtml(ev.id);
                 return `
-                    <div onclick="openEventGuestsModal('${ev.id}')" class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm hover:border-emerald-500 transition cursor-pointer flex flex-col justify-between gap-3">
+                    <div onclick="openEventGuestsModal('${safeId}')" class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm hover:border-emerald-500 transition cursor-pointer flex flex-col justify-between gap-3">
                         <div>
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700">${ev.type}</span>
-                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">${ev.status}</span>
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700">${escapeHtml(ev.type)}</span>
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">${escapeHtml(ev.status)}</span>
                             </div>
-                            <h4 class="font-bold text-stone-900 text-base mt-2">${ev.name}</h4>
-                            <p class="text-xs text-stone-500 mt-1">${formatEventRange(ev)} • ${ev.guests} asistentes</p>
-                            <p class="text-xs text-stone-600 mt-1">Cliente: ${ev.client} (${ev.phone})</p>
+                            <h4 class="font-bold text-stone-900 text-base mt-2">${escapeHtml(ev.name)}</h4>
+                            <p class="text-xs text-stone-500 mt-1">${escapeHtml(formatEventRange(ev))} • ${Number(ev.guests) || 0} asistentes</p>
+                            <p class="text-xs text-stone-600 mt-1">Cliente: ${escapeHtml(ev.client)} (${escapeHtml(ev.phone)})</p>
                         </div>
                         <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-xs">
                             <span class="font-semibold text-emerald-700">${evGuests.length} huéspedes ${alerts ? `• ${alerts} dietas` : ''}</span>
                             <div class="flex gap-2" onclick="event.stopPropagation()">
-                                <button onclick="openEventGuestsModal('${ev.id}')" class="px-2.5 py-1 rounded-lg bg-stone-900 text-white font-semibold">Ver huéspedes</button>
-                                <button onclick="openEventModal('${ev.id}')" class="px-2.5 py-1 rounded-lg border border-stone-200 text-stone-700">Editar</button>
+                                <button onclick="openEventGuestsModal('${safeId}')" class="px-2.5 py-1 rounded-lg bg-stone-900 text-white font-semibold">Ver huéspedes</button>
+                                <button onclick="openEventModal('${safeId}')" class="px-2.5 py-1 rounded-lg border border-stone-200 text-stone-700">Editar</button>
+                                <button onclick="deleteEvent('${safeId}')" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold">Eliminar</button>
                             </div>
                         </div>
                     </div>`;
@@ -843,33 +861,37 @@
             document.getElementById('kitchen-dinner').textContent = filtered.filter(g => g.meals?.dinner).length;
             document.getElementById('kitchen-alerts').textContent = filtered.filter(g => g.diet !== 'Estándar').length;
 
-            document.getElementById('guests-table-body').innerHTML = filtered.length ? filtered.map(g => `
+            document.getElementById('guests-table-body').innerHTML = filtered.length ? filtered.map(g => {
+                const safeId = escapeHtml(g.id);
+                const safeEventId = escapeHtml(g.eventId);
+                return `
                 <tr class="hover:bg-stone-50">
                     <td class="px-4 py-3">
-                        <p class="font-semibold text-stone-900">${g.name}</p>
-                        <p class="text-xs text-stone-500">${g.doc} • ${g.phone}</p>
+                        <p class="font-semibold text-stone-900">${escapeHtml(g.name)}</p>
+                        <p class="text-xs text-stone-500">${escapeHtml(g.doc)} • ${escapeHtml(g.phone)}</p>
                     </td>
                     <td class="px-4 py-3">
-                        ${g.eventId ? `<button onclick="openEventGuestsModal('${g.eventId}')" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 hover:bg-purple-100">${getEventName(g.eventId)}</button>` : `<span class="text-xs text-stone-400">Particular</span>`}
+                        ${g.eventId ? `<button onclick="openEventGuestsModal('${safeEventId}')" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 hover:bg-purple-100">${escapeHtml(getEventName(g.eventId))}</button>` : `<span class="text-xs text-stone-400">Particular</span>`}
                     </td>
-                    <td class="px-4 py-3 text-xs font-medium text-stone-700">${g.lodging}</td>
+                    <td class="px-4 py-3 text-xs font-medium text-stone-700">${escapeHtml(g.lodging)}</td>
                     <td class="px-4 py-3">
                         <div class="flex gap-1">
-                            <button onclick="toggleMealAtt('${g.id}','breakfast')" class="px-2 py-0.5 rounded text-[11px] font-bold ${g.attendance?.breakfast ? 'bg-emerald-700 text-white' : (g.meals?.breakfast ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-400')}">D</button>
-                            <button onclick="toggleMealAtt('${g.id}','lunch')" class="px-2 py-0.5 rounded text-[11px] font-bold ${g.attendance?.lunch ? 'bg-emerald-700 text-white' : (g.meals?.lunch ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-400')}">A</button>
-                            <button onclick="toggleMealAtt('${g.id}','dinner')" class="px-2 py-0.5 rounded text-[11px] font-bold ${g.attendance?.dinner ? 'bg-emerald-700 text-white' : (g.meals?.dinner ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-400')}">C</button>
+                            <button onclick="toggleMealAtt('${safeId}','breakfast')" class="px-2 py-0.5 rounded text-[11px] font-bold ${g.attendance?.breakfast ? 'bg-emerald-700 text-white' : (g.meals?.breakfast ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-400')}">D</button>
+                            <button onclick="toggleMealAtt('${safeId}','lunch')" class="px-2 py-0.5 rounded text-[11px] font-bold ${g.attendance?.lunch ? 'bg-emerald-700 text-white' : (g.meals?.lunch ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-400')}">A</button>
+                            <button onclick="toggleMealAtt('${safeId}','dinner')" class="px-2 py-0.5 rounded text-[11px] font-bold ${g.attendance?.dinner ? 'bg-emerald-700 text-white' : (g.meals?.dinner ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-400')}">C</button>
                         </div>
                     </td>
                     <td class="px-4 py-3">
-                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${g.diet === 'Estándar' ? 'bg-stone-100 text-stone-600' : 'bg-rose-100 text-rose-700'}">${g.diet}</span>
-                        ${g.dietDetail ? `<p class="text-[11px] text-rose-700 mt-0.5">${g.dietDetail}</p>` : ''}
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${g.diet === 'Estándar' ? 'bg-stone-100 text-stone-600' : 'bg-rose-100 text-rose-700'}">${escapeHtml(g.diet)}</span>
+                        ${g.dietDetail ? `<p class="text-[11px] text-rose-700 mt-0.5">${escapeHtml(g.dietDetail)}</p>` : ''}
                     </td>
                     <td class="px-4 py-3 text-right whitespace-nowrap">
-                        <button onclick="openGuestModal('${g.id}')" class="text-xs font-semibold text-stone-700 hover:text-emerald-700 mr-2">Editar</button>
-                        <button onclick="deleteGuest('${g.id}')" class="text-xs font-semibold text-rose-600 hover:underline">Eliminar</button>
+                        <button onclick="openGuestModal('${safeId}')" class="text-xs font-semibold text-stone-700 hover:text-emerald-700 mr-2">Editar</button>
+                        <button onclick="deleteGuest('${safeId}')" class="text-xs font-semibold text-rose-600 hover:underline">Eliminar</button>
                     </td>
                 </tr>
-            `).join('') : `<tr><td colspan="6" class="p-6 text-center text-xs text-stone-400">No hay huéspedes con ese filtro.</td></tr>`;
+            `;
+            }).join('') : `<tr><td colspan="6" class="p-6 text-center text-xs text-stone-400">No hay huéspedes con ese filtro.</td></tr>`;
         };
 
         const renderCasona = () => {
@@ -877,10 +899,10 @@
                 <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-3">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h4 class="font-bold text-stone-900">${r.name}</h4>
+                            <h4 class="font-bold text-stone-900">${escapeHtml(r.name)}</h4>
                             <p class="text-xs text-stone-500">${formatCLP(r.pricePerBed)} / cama</p>
                         </div>
-                        <select onchange="changeCasonaStatus('${r.id}', this.value)" class="text-xs border border-stone-200 rounded-lg px-2 py-1 bg-stone-50">
+                        <select onchange="changeCasonaStatus('${escapeHtml(r.id)}', this.value)" class="text-xs border border-stone-200 rounded-lg px-2 py-1 bg-stone-50">
                             <option value="Disponible" ${r.status === 'Disponible' ? 'selected' : ''}>Disponible</option>
                             <option value="Limpieza" ${r.status === 'Limpieza' ? 'selected' : ''}>Limpieza</option>
                             <option value="Mantenimiento" ${r.status === 'Mantenimiento' ? 'selected' : ''}>Mantenimiento</option>
@@ -888,7 +910,7 @@
                     </div>
                     <div class="grid grid-cols-4 gap-1.5">
                         ${r.beds.map((occ, idx) => `
-                            <button onclick="toggleBed('${r.id}', ${idx})" class="py-2 rounded-xl text-[11px] font-bold border ${occ ? 'bg-rose-600 text-white border-rose-600' : 'bg-emerald-50 text-emerald-800 border-emerald-200'}">
+                            <button onclick="toggleBed('${escapeHtml(r.id)}', ${idx})" class="py-2 rounded-xl text-[11px] font-bold border ${occ ? 'bg-rose-600 text-white border-rose-600' : 'bg-emerald-50 text-emerald-800 border-emerald-200'}">
                                 Cama ${idx + 1}
                             </button>
                         `).join('')}
@@ -902,14 +924,14 @@
                 <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex flex-col justify-between gap-3">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h4 class="font-bold text-stone-900">${c.name}</h4>
+                            <h4 class="font-bold text-stone-900">${escapeHtml(c.name)}</h4>
                             <p class="text-xs text-stone-500">2 pers. • Baño privado</p>
                         </div>
-                        <span class="text-xs font-bold px-2.5 py-1 rounded-full ${c.status === 'Disponible' ? 'bg-emerald-100 text-emerald-700' : (c.status === 'Ocupada' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700')}">${c.status}</span>
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full ${c.status === 'Disponible' ? 'bg-emerald-100 text-emerald-700' : (c.status === 'Ocupada' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700')}">${escapeHtml(c.status)}</span>
                     </div>
                     <div class="flex items-center justify-between pt-2 border-t border-stone-100">
                         <span class="text-xs font-bold text-stone-800">${formatCLP(c.price)}</span>
-                        <select onchange="changeCabanaStatus('${c.id}', this.value)" class="text-xs border border-stone-200 rounded-lg px-2 py-1 bg-stone-50">
+                        <select onchange="changeCabanaStatus('${escapeHtml(c.id)}', this.value)" class="text-xs border border-stone-200 rounded-lg px-2 py-1 bg-stone-50">
                             <option value="Disponible" ${c.status === 'Disponible' ? 'selected' : ''}>Disponible</option>
                             <option value="Ocupada" ${c.status === 'Ocupada' ? 'selected' : ''}>Ocupada</option>
                             <option value="Limpieza" ${c.status === 'Limpieza' ? 'selected' : ''}>Limpieza</option>
@@ -1003,6 +1025,18 @@
                 return;
             }
             const id = document.getElementById('ev-id').value;
+
+            const hasConflict = appData.events.some(ev => {
+                if (ev.id === id || ev.status === 'Cancelado') return false;
+                const evStart = ev.startDate || ev.date;
+                const evEnd = ev.endDate || evStart;
+                return evStart && evEnd && startDate <= evEnd && endDate >= evStart;
+            });
+            if (hasConflict) {
+                showToast('Ya existe un evento en esa fecha. Solo se permite uno por fecha.', 'error');
+                return;
+            }
+
             const payload = {
                 id: id || 'EV-' + Math.floor(100 + Math.random() * 900),
                 name: document.getElementById('ev-name').value.trim(),
@@ -1025,6 +1059,31 @@
             closeModal('modal-event');
             renderAll();
             showToast('Evento guardado.', 'success');
+        };
+
+        const deleteEvent = async (eventId) => {
+            const ev = appData.events.find(e => e.id === eventId);
+            if (!ev) return;
+
+            appData.events = appData.events.filter(e => e.id !== eventId);
+            appData.guests = appData.guests.map(g => g.eventId === eventId ? { ...g, eventId: '' } : g);
+            saveData();
+
+            if (supabaseClient) {
+                try {
+                    await supabaseClient.from('guests').update({ event_id: null }).eq('event_id', eventId);
+                    const { error } = await supabaseClient.from('events').delete().eq('id', eventId);
+                    if (error) console.error('Supabase delete event error:', error);
+                } catch (err) {
+                    console.error('Error eliminando evento en Supabase:', err);
+                }
+            }
+
+            if (currentEventGuestsId === eventId) {
+                closeModal('modal-event-guests');
+            }
+            renderAll();
+            showToast(`Evento "${ev.name}" eliminado.`, 'info');
         };
 
         const openGuestModal = (id = null, presetEventId = '') => {
@@ -1137,20 +1196,23 @@
                 <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5"><span class="text-[11px] text-rose-800 block">Dietas/Alergias</span><strong class="text-lg text-rose-900">${list.filter(g => g.diet !== 'Estándar').length}</strong></div>
             `;
 
-            document.getElementById('evg-list').innerHTML = list.length ? list.map(g => `
+            document.getElementById('evg-list').innerHTML = list.length ? list.map(g => {
+                const safeId = escapeHtml(g.id);
+                return `
                 <div class="p-3.5 flex flex-wrap items-center justify-between gap-2 bg-white">
                     <div>
-                        <p class="font-semibold text-sm text-stone-900">${g.name} <span class="text-xs font-normal text-stone-500">• ${g.lodging}</span></p>
-                        <p class="text-xs text-stone-500">${g.doc} • ${g.phone} • <strong class="text-rose-700">${g.diet}</strong> ${g.dietDetail ? `(${g.dietDetail})` : ''}</p>
+                        <p class="font-semibold text-sm text-stone-900">${escapeHtml(g.name)} <span class="text-xs font-normal text-stone-500">• ${escapeHtml(g.lodging)}</span></p>
+                        <p class="text-xs text-stone-500">${escapeHtml(g.doc)} • ${escapeHtml(g.phone)} • <strong class="text-rose-700">${escapeHtml(g.diet)}</strong> ${g.dietDetail ? `(${escapeHtml(g.dietDetail)})` : ''}</p>
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <button onclick="toggleMealAtt('${g.id}','breakfast')" class="px-2 py-1 rounded text-xs font-bold ${g.attendance?.breakfast ? 'bg-emerald-700 text-white' : 'bg-stone-100 text-stone-600'}">D</button>
-                        <button onclick="toggleMealAtt('${g.id}','lunch')" class="px-2 py-1 rounded text-xs font-bold ${g.attendance?.lunch ? 'bg-emerald-700 text-white' : 'bg-stone-100 text-stone-600'}">A</button>
-                        <button onclick="toggleMealAtt('${g.id}','dinner')" class="px-2 py-1 rounded text-xs font-bold ${g.attendance?.dinner ? 'bg-emerald-700 text-white' : 'bg-stone-100 text-stone-600'}">C</button>
-                        <button onclick="openGuestModal('${g.id}')" class="px-2.5 py-1 rounded-lg border border-stone-200 text-xs font-semibold">Editar</button>
+                        <button onclick="toggleMealAtt('${safeId}','breakfast')" class="px-2 py-1 rounded text-xs font-bold ${g.attendance?.breakfast ? 'bg-emerald-700 text-white' : 'bg-stone-100 text-stone-600'}">D</button>
+                        <button onclick="toggleMealAtt('${safeId}','lunch')" class="px-2 py-1 rounded text-xs font-bold ${g.attendance?.lunch ? 'bg-emerald-700 text-white' : 'bg-stone-100 text-stone-600'}">A</button>
+                        <button onclick="toggleMealAtt('${safeId}','dinner')" class="px-2 py-1 rounded text-xs font-bold ${g.attendance?.dinner ? 'bg-emerald-700 text-white' : 'bg-stone-100 text-stone-600'}">C</button>
+                        <button onclick="openGuestModal('${safeId}')" class="px-2.5 py-1 rounded-lg border border-stone-200 text-xs font-semibold">Editar</button>
                     </div>
                 </div>
-            `).join('') : `<div class="p-6 text-center text-xs text-stone-400">Aún no hay huéspedes ligados a este evento.</div>`;
+            `;
+            }).join('') : `<div class="p-6 text-center text-xs text-stone-400">Aún no hay huéspedes ligados a este evento.</div>`;
 
             document.getElementById('modal-event-guests').classList.remove('hidden');
         };
