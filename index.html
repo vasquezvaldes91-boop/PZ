@@ -820,7 +820,6 @@
                             <div class="flex gap-2" onclick="event.stopPropagation()">
                                 <button onclick="openEventGuestsModal('${ev.id}')" class="px-2.5 py-1 rounded-lg bg-stone-900 text-white font-semibold">Ver huéspedes</button>
                                 <button onclick="openEventModal('${ev.id}')" class="px-2.5 py-1 rounded-lg border border-stone-200 text-stone-700">Editar</button>
-                                <button onclick="deleteEvent('${ev.id}')" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold">Eliminar</button>
                             </div>
                         </div>
                     </div>`;
@@ -1004,19 +1003,6 @@
                 return;
             }
             const id = document.getElementById('ev-id').value;
-
-            // Validar que solo exista un evento por fecha (ignorando cancelados y el propio evento al editar)
-            const hasConflict = appData.events.some(ev => {
-                if (ev.id === id || ev.status === 'Cancelado') return false;
-                const evStart = ev.startDate || ev.date;
-                const evEnd = ev.endDate || evStart;
-                return evStart && evEnd && startDate <= evEnd && endDate >= evStart;
-            });
-            if (hasConflict) {
-                showToast('Ya existe un evento en esa fecha. Solo se permite uno por fecha.', 'error');
-                return;
-            }
-
             const payload = {
                 id: id || 'EV-' + Math.floor(100 + Math.random() * 900),
                 name: document.getElementById('ev-name').value.trim(),
@@ -1031,40 +1017,6 @@
                 includesLodging: document.getElementById('ev-lodging').checked,
                 notes: document.getElementById('ev-notes').value.trim()
             };
-            const idx = appData.events.findIndex(x => x.id === id);
-            if (idx >= 0) appData.events[idx] = payload;
-            else appData.events.unshift(payload);
-            saveData();
-            syncToSupabase('events', [mapEventToDb(payload)]);
-            closeModal('modal-event');
-            renderAll();
-            showToast('Evento guardado.', 'success');
-        };
-
-        const deleteEvent = async (eventId) => {
-            const ev = appData.events.find(e => e.id === eventId);
-            if (!ev) return;
-
-            appData.events = appData.events.filter(e => e.id !== eventId);
-            appData.guests = appData.guests.map(g => g.eventId === eventId ? { ...g, eventId: '' } : g);
-            saveData();
-
-            if (supabaseClient) {
-                try {
-                    await supabaseClient.from('guests').update({ event_id: null }).eq('event_id', eventId);
-                    const { error } = await supabaseClient.from('events').delete().eq('id', eventId);
-                    if (error) console.error('Supabase delete event error:', error);
-                } catch (err) {
-                    console.error('Error eliminando evento en Supabase:', err);
-                }
-            }
-
-            if (currentEventGuestsId === eventId) {
-                closeModal('modal-event-guests');
-            }
-            renderAll();
-            showToast(`Evento "${ev.name}" eliminado.`, 'info');
-        };
             const idx = appData.events.findIndex(x => x.id === id);
             if (idx >= 0) appData.events[idx] = payload;
             else appData.events.unshift(payload);
