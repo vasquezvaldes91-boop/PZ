@@ -474,103 +474,137 @@
     <div id="toast-container" class="fixed bottom-20 md:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <script>
+        const STORAGE_KEY = 'casona_cabanas_pms_v3';
         const SUPABASE_URL = 'https://ezuswlhbhlvkpuqbbfpk.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_XAUN38pO8N52y21cQIkyYA_6xTdsW5R';
-        const SUPABASE_ANON_KEY = 'TU_SUPABASE_ANON_KEY';
-        const supabaseClient = (SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY !== 'TU_SUPABASE_ANON_KEY')
-            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-            : null;
+        let supabaseClient = null;
+        try {
+            if (
+                typeof window.supabase !== 'undefined' &&
+                SUPABASE_URL.startsWith('http') &&
+                SUPABASE_ANON_KEY &&
+                SUPABASE_ANON_KEY !== 'TU_SUPABASE_ANON_KEY'
+            ) {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            }
+        } catch (err) {
+            console.error('Error inicializando Supabase:', err);
+            supabaseClient = null;
+        }
 
         let appData = { casona: [], cabanas: [], events: [], guests: [] };
         let currentEventGuestsId = null;
         let calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
-        const formatCLP = (n) => new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(n || 0);
-        const getTodayStr = (offset = 0) => {
-            const d = new Date();
-            d.setDate(d.getDate() + offset);
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${y}-${m}-${day}`;
-        };
-        const toDateStr = (year, monthIndex, day) => {
-            const m = String(monthIndex + 1).padStart(2, '0');
+        const escapeHtml = (str) => String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+        const formatCLP = (amount) => new Intl.NumberFormat('es-CL', {
+            style: 'currency', currency: 'CLP', maximumFractionDigits: 0
+        }).format(Number(amount) || 0);
+
+        const toDateStr = (year, month, day) => {
+            const m = String(month + 1).padStart(2, '0');
             const d = String(day).padStart(2, '0');
             return `${year}-${m}-${d}`;
         };
 
-        const getInitialData = () => {
-            const today = getTodayStr(0);
-            const inTwo = getTodayStr(2);
-            const inFive = getTodayStr(5);
-            const inSeven = getTodayStr(7);
+        const getTodayStr = (offsetDays = 0) => {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            return toDateStr(d.getFullYear(), d.getMonth(), d.getDate());
+        };
 
+        const formatEventRange = (ev) => {
+            const start = ev.startDate || ev.date || '';
+            const end = ev.endDate || start;
+            if (!start) return 'Sin fecha';
+            return start === end ? start : `${start} al ${end}`;
+        };
+
+        const getEventName = (eventId) => {
+            const ev = appData.events.find(e => e.id === eventId);
+            return ev ? ev.name : 'Evento';
+        };
+
+        const showToast = (message, type = 'success') => {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const colors = {
+                success: 'bg-emerald-700 text-white',
+                info: 'bg-stone-900 text-white',
+                error: 'bg-rose-600 text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 2800);
+        };
+
+        const viewTitles = {
+            dashboard: 'Resumen General',
+            events: 'Agenda de Eventos',
+            guests: 'Huéspedes y Cocina',
+            casona: 'Casona Grande (12 Hab.)',
+            cabanas: 'Cabañas (20 Unidades)'
+        };
+
+        const switchView = (viewName) => {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`view-${viewName}`);
+            if (target) target.classList.remove('hidden');
+            document.getElementById('page-title').textContent = viewTitles[viewName] || 'Resumen General';
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = btn.dataset.nav === viewName
+                    ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-stone-800 text-white'
+                    : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-400 hover:text-white hover:bg-stone-800/60';
+            });
+
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                btn.className = btn.dataset.mobileNav === viewName
+                    ? 'mobile-nav-btn flex flex-col items-center gap-0.5 p-1.5 text-stone-900 font-semibold text-[10px] flex-1'
+                    : 'mobile-nav-btn flex flex-col items-center gap-0.5 p-1.5 text-stone-400 text-[10px] flex-1';
+            });
+        };
+
+        const getInitialData = () => {
             const casona = Array.from({ length: 12 }, (_, i) => {
-                const num = String(i + 1).padStart(2, '0');
+                const n = String(i + 1).padStart(2, '0');
                 return {
-                    id: `CAS-${num}`,
-                    name: `Casona ${num}`,
+                    id: `CAS-${n}`,
+                    name: `Casona ${n}`,
                     pricePerBed: 28000,
                     status: i === 3 ? 'Limpieza' : 'Disponible',
-                    beds: [false, false, false, false]
+                    beds: i === 0 ? [true, true, false, false] : (i === 1 ? [true, false, false, false] : [false, false, false, false])
                 };
             });
-            casona[0].beds = [true, true, false, false];
-            casona[1].beds = [true, false, false, false];
 
             const cabanas = Array.from({ length: 20 }, (_, i) => {
-                const num = String(i + 1).padStart(2, '0');
+                const n = String(i + 1).padStart(2, '0');
                 return {
-                    id: `CAB-${num}`,
-                    name: `Cabaña ${num}`,
+                    id: `CAB-${n}`,
+                    name: `Cabaña ${n}`,
                     price: 95000,
-                    status: i === 0 || i === 1 ? 'Ocupada' : (i === 5 ? 'Limpieza' : 'Disponible')
+                    status: [0, 1].includes(i) ? 'Ocupada' : (i === 5 ? 'Limpieza' : 'Disponible')
                 };
             });
 
             const events = [
                 {
-                    id: 'EV-201',
-                    name: 'Matrimonio Javiera & Diego',
-                    client: 'Javiera Paredes',
-                    phone: '+56 9 9111 2233',
-                    startDate: inTwo,
-                    endDate: inTwo,
-                    type: 'Matrimonio',
-                    guests: 120,
-                    price: 3800000,
-                    status: 'Confirmado',
-                    includesLodging: true,
-                    notes: 'Bloqueo de cabañas y habitaciones de Casona'
+                    id: 'EV-201', name: 'Matrimonio Valentina & Diego', client: 'Valentina Rojas', phone: '+56 9 8888 1111',
+                    startDate: getTodayStr(0), endDate: getTodayStr(1), type: 'Matrimonio', guests: 80, price: 4500000,
+                    status: 'En curso', includesLodging: true, notes: 'Ceremonia en jardín.'
                 },
                 {
-                    id: 'EV-202',
-                    name: 'Retiro Bienestar Costa',
-                    client: 'Andrea Morales',
-                    phone: '+56 9 8222 3344',
-                    startDate: inFive,
-                    endDate: inSeven,
-                    type: 'Retiro',
-                    guests: 36,
-                    price: 1650000,
-                    status: 'Cotizado',
-                    includesLodging: true,
-                    notes: 'Menú vegetariano y sin gluten'
-                },
-                {
-                    id: 'EV-203',
-                    name: 'Jornada Corporativa AgroSur',
-                    client: 'Roberto Silva',
-                    phone: '+56 9 7333 4455',
-                    startDate: today,
-                    endDate: today,
-                    type: 'Corporativo',
-                    guests: 45,
-                    price: 980000,
-                    status: 'En curso',
-                    includesLodging: false,
-                    notes: 'Almuerzo ejecutivo'
+                    id: 'EV-202', name: 'Retiro Bienestar Sur', client: 'Fundación Sur', phone: '+56 9 7777 2222',
+                    startDate: getTodayStr(4), endDate: getTodayStr(6), type: 'Retiro', guests: 35, price: 2200000,
+                    status: 'Confirmado', includesLodging: true, notes: 'Menú vegetariano predominante.'
                 }
             ];
 
@@ -602,6 +636,50 @@
         };
 
         const saveData = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+
+        const loadData = () => {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    appData = {
+                        casona: Array.isArray(parsed.casona) ? parsed.casona : getInitialData().casona,
+                        cabanas: Array.isArray(parsed.cabanas) ? parsed.cabanas : getInitialData().cabanas,
+                        events: Array.isArray(parsed.events) ? parsed.events : [],
+                        guests: Array.isArray(parsed.guests) ? parsed.guests : []
+                    };
+                    return;
+                } catch {}
+            }
+            appData = getInitialData();
+            saveData();
+        };
+
+        const populateEventSelects = () => {
+            const gEvent = document.getElementById('g-event');
+            if (gEvent) {
+                const prev = gEvent.value;
+                gEvent.innerHTML = `<option value="">Particular / Sin evento</option>` +
+                    appData.events.map(ev => `<option value="${escapeHtml(ev.id)}">${escapeHtml(ev.name)} (${escapeHtml(ev.startDate || ev.date || '')})</option>`).join('');
+                if (prev) gEvent.value = prev;
+            }
+
+            const filterEv = document.getElementById('filter-guest-event');
+            if (filterEv) {
+                const prevFilter = filterEv.value || 'Todos';
+                filterEv.innerHTML = `<option value="Todos">Todos los eventos</option><option value="__NONE__">Particular / Sin evento</option>` +
+                    appData.events.map(ev => `<option value="${escapeHtml(ev.id)}">${escapeHtml(ev.name)}</option>`).join('');
+                filterEv.value = prevFilter;
+            }
+
+            const gLodging = document.getElementById('g-lodging');
+            if (gLodging && !gLodging.options.length) {
+                const casonaOpts = appData.casona.flatMap(r => [1, 2, 3, 4].map(b => `${r.name} · Cama ${b}`));
+                const cabOpts = appData.cabanas.map(c => c.name);
+                gLodging.innerHTML = [...appData.casona.map(r => r.name), ...cabOpts, ...casonaOpts]
+                    .map(x => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join('');
+            }
+        };
 
         const syncToSupabase = async (table, rows) => {
             if (!supabaseClient) return;
@@ -701,96 +779,16 @@
 
         const subscribeRealtime = () => {
             if (!supabaseClient) return;
-            supabaseClient
-                .channel('pms-realtime')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'casona_rooms' }, loadFromSupabase)
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'cabanas' }, loadFromSupabase)
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'events' }, loadFromSupabase)
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'guests' }, loadFromSupabase)
-                .subscribe();
-        };
-
-        const loadData = () => {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                appData = raw ? JSON.parse(raw) : getInitialData();
-            } catch {
-                appData = getInitialData();
-            }
-            if (!Array.isArray(appData.casona) || appData.casona.length !== 12) appData = getInitialData();
-            saveData();
-        };
-
-        const showToast = (msg, type = 'success') => {
-            const colors = { success: 'bg-emerald-700', info: 'bg-stone-900', warning: 'bg-amber-600', error: 'bg-rose-600' };
-            const el = document.createElement('div');
-            el.className = `${colors[type] || 'bg-stone-900'} text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg`;
-            el.textContent = msg;
-            document.getElementById('toast-container').appendChild(el);
-            setTimeout(() => el.remove(), 2600);
-        };
-
-        const titles = {
-            dashboard: 'Resumen General',
-            events: 'Eventos',
-            guests: 'Huéspedes y Cocina',
-            casona: 'Casona Grande (12 Hab.)',
-            cabanas: 'Cabañas (20 Unidades)'
-        };
-
-        const switchView = (view) => {
-            document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
-            document.getElementById(`view-${view}`).classList.remove('hidden');
-            document.getElementById('page-title').textContent = titles[view] || 'PMS';
-
-            document.querySelectorAll('.nav-btn').forEach(b => {
-                b.className = b.dataset.nav === view
-                    ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-stone-800 text-white'
-                    : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-400 hover:text-white hover:bg-stone-800/60';
-            });
-            document.querySelectorAll('.mobile-nav-btn').forEach(b => {
-                b.className = b.dataset.mobileNav === view
-                    ? 'mobile-nav-btn flex flex-col items-center gap-0.5 p-1.5 text-stone-900 font-semibold text-[10px] flex-1'
-                    : 'mobile-nav-btn flex flex-col items-center gap-0.5 p-1.5 text-stone-400 text-[10px] flex-1';
-            });
-            renderAll();
-        };
-
-        const getEventName = (id) => (appData.events.find(e => e.id === id)?.name) || 'Particular';
-        const formatEventRange = (ev) => ev.startDate === ev.endDate ? ev.startDate : `${ev.startDate} al ${ev.endDate}`;
-        const escapeHtml = (value) => String(value ?? '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
-
-        const populateEventSelects = () => {
-            const guestEventEl = document.getElementById('g-event');
-            if (guestEventEl) {
-                const prevEvent = guestEventEl.value;
-                guestEventEl.innerHTML = `<option value="">Sin evento / Particular</option>` +
-                    appData.events.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)}</option>`).join('');
-                guestEventEl.value = prevEvent || '';
-            }
-
-            const filterEl = document.getElementById('filter-guest-event');
-            if (filterEl) {
-                const prev = filterEl.value;
-                filterEl.innerHTML = `<option value="Todos">Todos los eventos</option><option value="__NONE__">Sin evento / Particular</option>` +
-                    appData.events.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)}</option>`).join('');
-                filterEl.value = prev || 'Todos';
-            }
-
-            const lodgingEl = document.getElementById('g-lodging');
-            if (lodgingEl) {
-                const prevLodging = lodgingEl.value;
-                const lodOpts = [
-                    ...appData.casona.map(r => `<option value="${escapeHtml(r.name)}">${escapeHtml(r.name)} (Compartida 4)</option>`),
-                    ...appData.cabanas.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)} (Privada 2)</option>`)
-                ].join('');
-                lodgingEl.innerHTML = lodOpts;
-                if (prevLodging) lodgingEl.value = prevLodging;
+                supabaseClient
+                    .channel('pms-realtime')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'casona_rooms' }, loadFromSupabase)
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'cabanas' }, loadFromSupabase)
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'events' }, loadFromSupabase)
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'guests' }, loadFromSupabase)
+                    .subscribe();
+            } catch (err) {
+                console.error('Error suscribiendo Realtime:', err);
             }
         };
 
@@ -838,7 +836,7 @@
             const month = calendarCursor.getMonth();
             titleEl.textContent = calendarCursor.toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
 
-            const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7; // 0 = Lunes
+            const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             const todayStr = getTodayStr(0);
 
@@ -1016,6 +1014,7 @@
             syncToSupabase('casona_rooms', [{ id: r.id, name: r.name, price_per_bed: r.pricePerBed, status: r.status, beds: r.beds }]);
             renderAll();
         };
+
         const changeCasonaStatus = (id, status) => {
             const r = appData.casona.find(x => x.id === id);
             if (r) {
@@ -1025,6 +1024,7 @@
                 renderAll();
             }
         };
+
         const changeCabanaStatus = (id, status) => {
             const c = appData.cabanas.find(x => x.id === id);
             if (c) {
@@ -1041,6 +1041,7 @@
             g.attendance = g.attendance || { breakfast: false, lunch: false, dinner: false };
             g.attendance[meal] = !g.attendance[meal];
             saveData();
+            syncToSupabase('guests', [mapGuestToDb(g)]);
             renderAll();
             if (currentEventGuestsId) openEventGuestsModal(currentEventGuestsId);
         };
@@ -1307,9 +1308,15 @@
         };
 
         window.onload = () => {
-            document.getElementById('current-date').textContent = new Date().toLocaleDateString('es-CL', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            try {
+                document.getElementById('current-date').textContent = new Date().toLocaleDateString('es-CL', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            } catch {}
             loadData();
-            renderAll();
+            try {
+                renderAll();
+            } catch (err) {
+                console.error('Error en renderAll inicial:', err);
+            }
             loadFromSupabase();
             subscribeRealtime();
         };
