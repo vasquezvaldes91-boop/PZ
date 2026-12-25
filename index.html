@@ -3,26 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Casona & Cabañas PMS — Eventos, Alojamiento y Cocina</title>
+    <title>Casona &amp; Cabañas PMS</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Supabase JS (opcional, funciona con localStorage si no se configuran claves) -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: {
-                        brand: { 900: '#1c1917', 800: '#292524', accent: '#15803d' }
-                    }
-                }
-            }
-        }
-    </script>
+    <!-- Fuente Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f5f5f4; }
-        .view-section { animation: fadeIn 0.2s ease-out; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f5f4;
+        }
+        .view-section {
+            animation: fadeIn 0.2s ease-out;
+        }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(4px); }
             to { opacity: 1; transform: translateY(0); }
@@ -31,205 +28,219 @@
 </head>
 <body class="text-stone-800 antialiased flex h-screen overflow-hidden">
 
-    <!-- Sidebar Desktop -->
-    <aside class="hidden md:flex flex-col w-64 bg-stone-900 text-stone-100 h-full shrink-0 shadow-xl">
-        <div class="p-5 flex items-center gap-3 border-b border-stone-800">
-            <div class="w-10 h-10 rounded-xl bg-emerald-700 flex items-center justify-center shadow">
-                <i data-lucide="trees" class="w-5 h-5 text-white"></i>
+    <!-- ==================== SIDEBAR DESKTOP ==================== -->
+    <aside class="hidden md:flex flex-col w-64 bg-stone-900 text-stone-100 h-full shrink-0 shadow-xl z-20">
+        <div class="p-6 border-b border-stone-800 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-bold shadow">
+                <i data-lucide="trees" class="w-5 h-5"></i>
             </div>
             <div>
-                <h1 class="font-bold text-base leading-tight">Casona & Cabañas</h1>
-                <p class="text-[11px] text-stone-400">Eventos • 12 Hab. • 20 Cab.</p>
+                <h1 class="font-bold text-base leading-tight">Casona &amp; Cabañas</h1>
+                <span class="text-xs text-stone-400">Gestión PMS</span>
             </div>
         </div>
 
-        <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
-            <button onclick="switchView('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-stone-800 text-white">
-                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Resumen
+        <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+            <button type="button" onclick="switchView('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium bg-stone-800 text-white transition-colors">
+                <i data-lucide="calendar-days" class="w-4 h-4"></i> Resumen
             </button>
-            <button onclick="switchView('reception')" data-nav="reception" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-400 hover:text-white hover:bg-stone-800/60">
+            <button type="button" onclick="switchView('reception')" data-nav="reception" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-stone-400 hover:text-white hover:bg-stone-800/70 transition-colors">
                 <i data-lucide="concierge-bell" class="w-4 h-4"></i> Recepción
             </button>
-            <button onclick="switchView('events')" data-nav="events" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-400 hover:text-white hover:bg-stone-800/60">
+            <button type="button" onclick="switchView('events')" data-nav="events" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-stone-400 hover:text-white hover:bg-stone-800/70 transition-colors">
                 <i data-lucide="sparkles" class="w-4 h-4"></i> Eventos
             </button>
-            <button onclick="switchView('guests')" data-nav="guests" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-400 hover:text-white hover:bg-stone-800/60">
+            <button type="button" onclick="switchView('guests')" data-nav="guests" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-stone-400 hover:text-white hover:bg-stone-800/70 transition-colors">
                 <i data-lucide="utensils" class="w-4 h-4"></i> Huéspedes y Cocina
             </button>
-            <button onclick="switchView('casona')" data-nav="casona" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-400 hover:text-white hover:bg-stone-800/60">
-                <i data-lucide="home" class="w-4 h-4"></i> Casona (12 Hab.)
+            <button type="button" onclick="switchView('casona')" data-nav="casona" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-stone-400 hover:text-white hover:bg-stone-800/70 transition-colors">
+                <i data-lucide="bed-double" class="w-4 h-4"></i> Casona (12 hab.)
             </button>
-            <button onclick="switchView('cabanas')" data-nav="cabanas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-400 hover:text-white hover:bg-stone-800/60">
-                <i data-lucide="tent" class="w-4 h-4"></i> Cabañas (20)
+            <button type="button" onclick="switchView('cabanas')" data-nav="cabanas" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-stone-400 hover:text-white hover:bg-stone-800/70 transition-colors">
+                <i data-lucide="home" class="w-4 h-4"></i> Cabañas (20)
             </button>
         </nav>
 
-        <div class="p-3 border-t border-stone-800">
-            <button onclick="openResetModal()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-stone-400 hover:text-rose-400 hover:bg-stone-800/60">
+        <div class="p-4 border-t border-stone-800 space-y-2">
+            <div id="sync-status" class="text-[11px] text-stone-400 flex items-center gap-2 px-2">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span>Modo local</span>
+            </div>
+            <button type="button" onclick="openResetModal()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-stone-400 hover:text-rose-400 hover:bg-stone-800 transition-colors">
                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Restaurar datos demo
             </button>
         </div>
     </aside>
 
-    <!-- Main Content -->
+    <!-- ==================== MAIN CONTENT ==================== -->
     <div class="flex-1 flex flex-col h-full overflow-hidden">
         <!-- Header -->
-        <header class="bg-white border-b border-stone-200 px-4 sm:px-6 py-3.5 flex items-center justify-between shrink-0">
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="md:hidden w-8 h-8 rounded-lg bg-emerald-700 flex items-center justify-center text-white shrink-0">
+        <header class="bg-white border-b border-stone-200 px-4 sm:px-6 py-3.5 flex items-center justify-between shrink-0 z-10">
+            <div class="flex items-center gap-3">
+                <div class="md:hidden w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white">
                     <i data-lucide="trees" class="w-4 h-4"></i>
                 </div>
-                <div class="min-w-0">
-                    <h2 id="page-title" class="text-base sm:text-xl font-bold text-stone-900 truncate">Resumen General</h2>
-                    <p id="current-date" class="text-xs text-stone-500 truncate"></p>
+                <div>
+                    <h2 id="page-title" class="text-lg font-bold text-stone-900 leading-tight">Resumen</h2>
+                    <p id="current-date" class="text-xs text-stone-500 capitalize"></p>
                 </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <button onclick="openEventModal()" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-stone-200 text-stone-700 hover:bg-stone-50">
-                    <i data-lucide="calendar-plus" class="w-4 h-4"></i> Nuevo Evento
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="openGuestModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition-colors">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Nuevo Huésped</span>
                 </button>
-                <button onclick="openGuestModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm">
-                    <i data-lucide="user-plus" class="w-4 h-4"></i> Nuevo Huésped
+                <button type="button" onclick="openEventModal()" class="bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition-colors">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Nuevo Evento</span>
                 </button>
             </div>
         </header>
 
-        <!-- Scrollable Area -->
-        <main class="flex-1 overflow-y-auto p-4 sm:p-6 pb-24 md:pb-6 space-y-6">
+        <!-- Scrollable Viewport -->
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 pb-24 md:pb-8 space-y-6">
 
-            <!-- DASHBOARD -->
-            <section id="view-dashboard" class="view-section space-y-6">
-                <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-5 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-3">
+            <!-- 1. RESUMEN (SOLO AQUÍ VA EL CALENDARIO) -->
+            <section id="view-dashboard" class="view-section space-y-5">
+                <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                         <div>
-                            <h3 id="calendar-month-title" class="font-bold text-stone-900 text-lg capitalize">Calendario de Eventos</h3>
-                            <p class="text-xs text-stone-500">Días marcados con eventos activos o programados en el mes. Toca un evento para ver sus huéspedes.</p>
+                            <h3 class="font-bold text-stone-900 text-lg">Calendario de Eventos</h3>
+                            <p class="text-xs text-stone-500">Haz clic en un evento para ver sus huéspedes y detalles.</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button onclick="changeCalendarMonth(-1)" class="px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">
-                                ← Anterior
+                            <button type="button" onclick="changeCalendarMonth(-1)" class="p-2 rounded-xl border border-stone-200 hover:bg-stone-100 text-stone-600" title="Mes anterior">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
                             </button>
-                            <button onclick="goToCurrentCalendarMonth()" class="px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">
+                            <span id="calendar-month-label" class="text-sm font-bold text-stone-900 min-w-[140px] text-center capitalize"></span>
+                            <button type="button" onclick="changeCalendarMonth(1)" class="p-2 rounded-xl border border-stone-200 hover:bg-stone-100 text-stone-600" title="Mes siguiente">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="goToCalendarToday()" class="ml-1 px-3 py-1.5 rounded-xl border border-stone-200 hover:bg-stone-100 text-xs font-semibold text-stone-700">
                                 Hoy
-                            </button>
-                            <button onclick="changeCalendarMonth(1)" class="px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">
-                                Siguiente →
                             </button>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-stone-500 uppercase tracking-wide">
-                        <div>Lun</div>
-                        <div>Mar</div>
-                        <div>Mié</div>
-                        <div>Jue</div>
-                        <div>Vie</div>
-                        <div>Sáb</div>
-                        <div>Dom</div>
+                    <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center text-[11px] font-semibold text-stone-500 mb-2">
+                        <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
                     </div>
-
-                    <div id="calendar-month-grid" class="grid grid-cols-7 gap-1.5"></div>
-                </div>
-
-                <!-- Próximos Eventos -->
-                <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-                    <div class="px-5 py-3.5 border-b border-stone-100 flex items-center justify-between">
-                        <h3 class="font-bold text-stone-900">Próximos Eventos</h3>
-                        <button onclick="switchView('events')" class="text-xs font-semibold text-emerald-700 hover:underline">Ver todos →</button>
-                    </div>
-                    <div id="list-upcoming-events" class="divide-y divide-stone-100"></div>
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
                 </div>
             </section>
 
-            <!-- RECEPTION -->
+            <!-- 2. RECEPCIÓN (FILTRADA POR EVENTO DE HOY) -->
             <section id="view-reception" class="view-section hidden space-y-5">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="bg-white p-4 rounded-2xl border border-stone-200">
-                        <span class="text-xs font-medium text-stone-500">Por Llegar</span>
-                        <p id="reception-pending-count" class="text-2xl font-bold text-amber-700 mt-1">0</p>
-                    </div>
-                    <div class="bg-white p-4 rounded-2xl border border-stone-200">
-                        <span class="text-xs font-medium text-stone-500">Ya Llegaron (Check-in)</span>
-                        <p id="reception-arrived-count" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
-                    </div>
-                    <div class="bg-white p-4 rounded-2xl border border-stone-200">
-                        <span class="text-xs font-medium text-stone-500">Total Huéspedes</span>
-                        <p id="reception-total-count" class="text-2xl font-bold text-stone-900 mt-1">0</p>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-bold text-stone-900 text-lg">Recepción y Check-in de Hoy</h3>
+                        <p id="reception-subtitle" class="text-xs text-stone-500">Solo se muestran huéspedes de eventos activos el día de hoy.</p>
                     </div>
                 </div>
 
+                <!-- KPIs del día -->
+                <div class="grid grid-cols-3 gap-3 sm:gap-4">
+                    <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
+                        <span class="text-xs font-medium text-stone-500 block">Por llegar</span>
+                        <span id="rec-pending-count" class="text-2xl sm:text-3xl font-bold text-amber-600">0</span>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
+                        <span class="text-xs font-medium text-stone-500 block">Ya llegaron</span>
+                        <span id="rec-arrived-count" class="text-2xl sm:text-3xl font-bold text-emerald-700">0</span>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
+                        <span class="text-xs font-medium text-stone-500 block">Total huéspedes</span>
+                        <span id="rec-total-count" class="text-2xl sm:text-3xl font-bold text-stone-900">0</span>
+                    </div>
+                </div>
+
+                <!-- Filtros Recepción -->
                 <div class="flex flex-col sm:flex-row gap-3">
-                    <input type="text" id="search-reception" oninput="renderReception()" placeholder="Buscar huésped, RUT, evento o habitación..." class="flex-1 px-4 py-2.5 rounded-xl border border-stone-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700">
-                    <select id="filter-reception-status" onchange="renderReception()" class="px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="rec-search" oninput="renderReception()" placeholder="Buscar por nombre, RUT o habitación..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                    </div>
+                    <select id="rec-filter" onchange="renderReception()" class="px-3.5 py-2 rounded-xl border border-stone-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
                         <option value="Todos">Todos</option>
-                        <option value="Pendiente">Pendientes de llegar</option>
+                        <option value="Pendiente">Por llegar</option>
                         <option value="Llegó">Ya llegaron</option>
                     </select>
                 </div>
 
-                <div id="reception-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+                <!-- Lista de Recepción -->
+                <div id="reception-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </section>
 
-            <!-- EVENTS -->
+            <!-- 3. EVENTOS -->
             <section id="view-events" class="view-section hidden space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h3 class="font-bold text-stone-900 text-lg">Agenda de Eventos</h3>
-                        <p class="text-xs text-stone-500">Toca un evento para ver todos sus huéspedes, dietas y comidas.</p>
+                        <p class="text-xs text-stone-500">Solo se permite 1 evento por fecha. Toca un evento para ver sus huéspedes.</p>
                     </div>
-                    <button onclick="openEventModal()" class="bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-2">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Nuevo Evento
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-1.5 bg-white border border-stone-200 rounded-xl p-1">
+                            <select id="export-event-select" class="px-2.5 py-1.5 rounded-lg text-xs bg-transparent focus:outline-none max-w-[180px]">
+                                <option value="">Elegir evento...</option>
+                            </select>
+                            <button type="button" onclick="exportSelectedEventToExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+                                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Exportar Excel
+                            </button>
+                        </div>
+                        <button type="button" onclick="openEventModal()" class="bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Nuevo Evento
+                        </button>
+                    </div>
                 </div>
                 <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
             </section>
 
-            <!-- GUESTS & KITCHEN -->
+            <!-- 4. HUÉSPEDES Y COCINA -->
             <section id="view-guests" class="view-section hidden space-y-5">
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div class="bg-white p-4 rounded-2xl border border-stone-200">
-                        <span class="text-xs font-medium text-stone-500">Desayunos</span>
-                        <p id="kitchen-breakfast" class="text-2xl font-bold text-amber-700 mt-1">0</p>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex flex-col sm:flex-row gap-2 flex-1">
+                        <div class="relative flex-1 max-w-sm">
+                            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="search-guests" oninput="renderGuests()" placeholder="Buscar huésped, RUT o dieta..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+                        <select id="filter-guest-event" onchange="renderGuests()" class="px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                            <option value="Todos">Todos los eventos</option>
+                        </select>
                     </div>
-                    <div class="bg-white p-4 rounded-2xl border border-stone-200">
-                        <span class="text-xs font-medium text-stone-500">Almuerzos</span>
-                        <p id="kitchen-lunch" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
-                    </div>
-                    <div class="bg-white p-4 rounded-2xl border border-stone-200">
-                        <span class="text-xs font-medium text-stone-500">Cenas</span>
-                        <p id="kitchen-dinner" class="text-2xl font-bold text-indigo-700 mt-1">0</p>
-                    </div>
-                    <div class="bg-white p-4 rounded-2xl border border-stone-200">
-                        <span class="text-xs font-medium text-stone-500">Condiciones / Alergias</span>
-                        <p id="kitchen-alerts" class="text-2xl font-bold text-rose-700 mt-1">0</p>
-                    </div>
+                    <button type="button" onclick="openGuestModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold px-4 py-2 rounded-xl flex items-center justify-center gap-2">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i> Agregar Huésped
+                    </button>
                 </div>
 
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <input type="text" id="search-guests" oninput="renderGuests()" placeholder="Buscar huésped, RUT o alojamiento..." class="flex-1 px-4 py-2.5 rounded-xl border border-stone-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700">
-                    <select id="filter-guest-event" onchange="renderGuests()" class="px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"></select>
-                    <select id="filter-guest-diet" onchange="renderGuests()" class="px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700">
-                        <option value="Todas">Todas las dietas</option>
-                        <option value="Estándar">Estándar</option>
-                        <option value="Vegetariano">Vegetariano</option>
-                        <option value="Vegano">Vegano</option>
-                        <option value="Sin Gluten">Sin Gluten</option>
-                        <option value="Sin Lactosa">Sin Lactosa</option>
-                        <option value="Alergia">Alergia</option>
-                        <option value="Otra">Otra</option>
-                    </select>
+                <!-- Contadores de la vista actual de cocina -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-white rounded-xl border border-stone-200 p-3">
+                        <span class="text-[11px] text-stone-500 block">Desayunos</span>
+                        <span id="k-breakfast" class="text-lg font-bold text-stone-900">0</span>
+                    </div>
+                    <div class="bg-white rounded-xl border border-stone-200 p-3">
+                        <span class="text-[11px] text-stone-500 block">Almuerzos</span>
+                        <span id="k-lunch" class="text-lg font-bold text-stone-900">0</span>
+                    </div>
+                    <div class="bg-white rounded-xl border border-stone-200 p-3">
+                        <span class="text-[11px] text-stone-500 block">Cenas</span>
+                        <span id="k-dinner" class="text-lg font-bold text-stone-900">0</span>
+                    </div>
+                    <div class="bg-white rounded-xl border border-stone-200 p-3">
+                        <span class="text-[11px] text-stone-500 block">Con dieta especial</span>
+                        <span id="k-diets" class="text-lg font-bold text-rose-600">0</span>
+                    </div>
                 </div>
 
                 <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-stone-50 text-stone-500 text-xs uppercase border-b border-stone-200">
+                                <tr class="bg-stone-50 text-stone-500 text-xs uppercase tracking-wider border-b border-stone-200">
                                     <th class="px-4 py-3 font-semibold">Huésped</th>
-                                    <th class="px-4 py-3 font-semibold">Evento</th>
-                                    <th class="px-4 py-3 font-semibold">Alojamiento</th>
-                                    <th class="px-4 py-3 font-semibold">Comidas (D/A/C)</th>
-                                    <th class="px-4 py-3 font-semibold">Alimentación</th>
+                                    <th class="px-4 py-3 font-semibold">Evento / Alojamiento</th>
+                                    <th class="px-4 py-3 font-semibold">Dieta / Alergia</th>
+                                    <th class="px-4 py-3 font-semibold text-center">Comidas / Asistencia</th>
                                     <th class="px-4 py-3 font-semibold text-right">Acciones</th>
                                 </tr>
                             </thead>
@@ -239,310 +250,308 @@
                 </div>
             </section>
 
-            <!-- CASONA -->
+            <!-- 5. CASONA -->
             <section id="view-casona" class="view-section hidden space-y-4">
                 <div>
-                    <h3 class="font-bold text-stone-900 text-lg">Casona Grande — 12 Habitaciones Compartidas</h3>
-                    <p class="text-xs text-stone-500">4 camas por habitación (48 camas en total). Toca cada cama para cambiar su estado.</p>
+                    <h3 class="font-bold text-stone-900 text-lg">Casona (12 habitaciones • 4 camas c/u)</h3>
+                    <p class="text-xs text-stone-500">Toca cada cama para marcarla como ocupada o libre.</p>
                 </div>
                 <div id="casona-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
             </section>
 
-            <!-- CABANAS -->
+            <!-- 6. CABAÑAS -->
             <section id="view-cabanas" class="view-section hidden space-y-4">
                 <div>
-                    <h3 class="font-bold text-stone-900 text-lg">Cabañas — 20 Unidades (2 personas, baño privado)</h3>
-                    <p class="text-xs text-stone-500">Cambia el estado operativo de cada cabaña con un toque.</p>
+                    <h3 class="font-bold text-stone-900 text-lg">Cabañas (20 unidades)</h3>
+                    <p class="text-xs text-stone-500">Cambia el estado de cada cabaña según disponibilidad o aseo.</p>
                 </div>
                 <div id="cabanas-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
             </section>
+
         </main>
     </div>
 
-    <!-- Bottom Nav Mobile -->
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-stone-200 flex justify-around py-1.5 px-1 z-30">
-        <button onclick="switchView('dashboard')" data-mobile-nav="dashboard" class="mobile-nav-btn flex flex-col items-center gap-0.5 p-1.5 text-stone-900 font-semibold text-[10px] flex-1">
-            <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Resumen</span>
+    <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-stone-200 flex justify-around items-center py-2 px-1 z-30">
+        <button type="button" onclick="switchView('dashboard')" data-mobile-nav="dashboard" class="mobile-nav-btn flex flex-col items-center gap-0.5 p-1 text-emerald-700 font-semibold text-[10px] flex-1">
+            <i data-lucide="calendar-days" class="w-5 h-5"></i><span>Resumen</span>
         </button>
-        <button onclick="switchView('reception')" data-mobile-nav="reception" class="mobile-nav-btn flex flex-col items-center gap-0.5 p-1.5 text-stone-400 text-[10px] flex-1">
-            <i data-lucide="concierge-bell" class="w-4 h-4"></i><span>Recepción</span>
+        <button type="button" onclick="switchView('reception')" data-mobile-nav="reception" class="mobile-nav-btn flex flex-col items-center gap-0.5 p-1 text-stone-400 font-medium text-[10px] flex-1">
+            <i data-lucide="concierge-bell" class="w-5 h-5"></i><span>Recepción</span>
         </button>
-        <button onclick="switchView('events')" data-mobile-nav="events" class="mobile-nav-btn flex flex-col items-center gap-0.5 p-1.5 text-stone-400 text-[10px] flex-1">
-            <i data-lucide="sparkles" class="w-4 h-4"></i><span>Eventos</span>
+        <button type="button" onclick="switchView('events')" data-mobile-nav="events" class="mobile-nav-btn flex flex-col items-center gap-0.5 p-1 text-stone-400 font-medium text-[10px] flex-1">
+            <i data-lucide="sparkles" class="w-5 h-5"></i><span>Eventos</span>
         </button>
-        <button onclick="switchView('guests')" data-mobile-nav="guests" class="mobile-nav-btn flex flex-col items-center gap-0.5 p-1.5 text-stone-400 text-[10px] flex-1">
-            <i data-lucide="utensils" class="w-4 h-4"></i><span>Cocina</span>
+        <button type="button" onclick="switchView('guests')" data-mobile-nav="guests" class="mobile-nav-btn flex flex-col items-center gap-0.5 p-1 text-stone-400 font-medium text-[10px] flex-1">
+            <i data-lucide="utensils" class="w-5 h-5"></i><span>Cocina</span>
         </button>
-        <button onclick="switchView('casona')" data-mobile-nav="casona" class="mobile-nav-btn flex flex-col items-center gap-0.5 p-1.5 text-stone-400 text-[10px] flex-1">
-            <i data-lucide="home" class="w-4 h-4"></i><span>Casona</span>
+        <button type="button" onclick="switchView('casona')" data-mobile-nav="casona" class="mobile-nav-btn flex flex-col items-center gap-0.5 p-1 text-stone-400 font-medium text-[10px] flex-1">
+            <i data-lucide="bed-double" class="w-5 h-5"></i><span>Casona</span>
         </button>
-        <button onclick="switchView('cabanas')" data-mobile-nav="cabanas" class="mobile-nav-btn flex flex-col items-center gap-0.5 p-1.5 text-stone-400 text-[10px] flex-1">
-            <i data-lucide="tent" class="w-4 h-4"></i><span>Cabañas</span>
+        <button type="button" onclick="switchView('cabanas')" data-mobile-nav="cabanas" class="mobile-nav-btn flex flex-col items-center gap-0.5 p-1 text-stone-400 font-medium text-[10px] flex-1">
+            <i data-lucide="home" class="w-5 h-5"></i><span>Cabañas</span>
         </button>
     </nav>
 
-    <!-- MODAL: EVENTO -->
+    <!-- ==================== MODAL: EVENTO ==================== -->
     <div id="modal-event" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
             <div class="px-6 py-4 bg-stone-900 text-white flex items-center justify-between">
                 <h3 id="modal-event-title" class="font-bold text-base">Nuevo Evento</h3>
-                <button onclick="closeModal('modal-event')" class="text-stone-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button type="button" onclick="closeModal('modal-event')" class="text-stone-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-            <form onsubmit="handleSaveEvent(event)" class="p-5 space-y-3 max-h-[82vh] overflow-y-auto">
+            <form id="form-event" onsubmit="handleSaveEvent(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
                 <input type="hidden" id="ev-id">
-                <div>
-                    <label class="block text-xs font-semibold text-stone-600 mb-1">Nombre del evento *</label>
-                    <input type="text" id="ev-name" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Nombre del evento *</label>
+                        <input type="text" id="ev-name" required placeholder="Ej: Retiro Empresas Sur" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
+                    </div>
                     <div>
                         <label class="block text-xs font-semibold text-stone-600 mb-1">Cliente / Contacto *</label>
-                        <input type="text" id="ev-client" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
+                        <input type="text" id="ev-client" required placeholder="Ej: Camila Soto" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-stone-600 mb-1">Teléfono *</label>
-                        <input type="tel" id="ev-phone" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
+                        <input type="text" id="ev-phone" required placeholder="+56 9..." class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-stone-600 mb-1">Fecha de inicio *</label>
-                        <input type="date" id="ev-start-date" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Fecha inicio *</label>
+                        <input type="date" id="ev-start" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-stone-600 mb-1">Fecha de término *</label>
-                        <input type="date" id="ev-end-date" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Fecha término *</label>
+                        <input type="date" id="ev-end" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-stone-600 mb-1">Tipo</label>
                         <select id="ev-type" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white">
                             <option value="Matrimonio">Matrimonio</option>
                             <option value="Retiro">Retiro</option>
-                            <option value="Corporativo">Corporativo</option>
+                            <option value="Empresa">Empresa</option>
                             <option value="Cumpleaños">Cumpleaños</option>
                             <option value="Otro">Otro</option>
                         </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-600 mb-1">Asistentes estimados *</label>
-                        <input type="number" id="ev-guests" min="1" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-600 mb-1">Valor (CLP) *</label>
-                        <input type="number" id="ev-price" min="0" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-stone-600 mb-1">Estado</label>
                         <select id="ev-status" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white">
                             <option value="Cotizado">Cotizado</option>
                             <option value="Confirmado">Confirmado</option>
-                            <option value="En curso">En curso</option>
+                            <option value="En Curso">En Curso</option>
                             <option value="Finalizado">Finalizado</option>
-                            <option value="Cancelado">Cancelado</option>
                         </select>
                     </div>
-                </div>
-                <label class="flex items-center gap-2 text-xs font-medium text-stone-700 pt-1">
-                    <input type="checkbox" id="ev-lodging" class="rounded border-stone-300 text-emerald-700"> Incluye bloqueo de alojamiento
-                </label>
-                <div>
-                    <label class="block text-xs font-semibold text-stone-600 mb-1">Notas</label>
-                    <textarea id="ev-notes" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"></textarea>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">N° Invitados est.</label>
+                        <input type="number" id="ev-guests" min="0" value="0" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Monto (CLP)</label>
+                        <input type="number" id="ev-price" min="0" value="0" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Notas</label>
+                        <textarea id="ev-notes" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"></textarea>
+                    </div>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeModal('modal-event')" class="px-4 py-2 rounded-xl text-sm text-stone-600 hover:bg-stone-100">Cancelar</button>
+                    <button type="button" onclick="closeModal('modal-event')" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100">Cancelar</button>
                     <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white">Guardar Evento</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL: HUÉSPED -->
-    <div id="modal-guest" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <!-- ==================== MODAL: HUÉSPEDES DEL EVENTO ==================== -->
+    <div id="modal-event-guests" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden">
             <div class="px-6 py-4 bg-stone-900 text-white flex items-center justify-between">
-                <h3 id="modal-guest-title" class="font-bold text-base">Ficha de Huésped</h3>
-                <button onclick="closeModal('modal-guest')" class="text-stone-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-            <form onsubmit="handleSaveGuest(event)" class="p-5 space-y-4 max-h-[84vh] overflow-y-auto">
-                <input type="hidden" id="g-id">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-600 mb-1">Evento asociado</label>
-                        <select id="g-event" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white"></select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-600 mb-1">Alojamiento</label>
-                        <select id="g-lodging" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white"></select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-600 mb-1">Nombre completo *</label>
-                        <input type="text" id="g-name" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-600 mb-1">RUT / DNI / Pasaporte *</label>
-                        <input type="text" id="g-doc" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-600 mb-1">Teléfono *</label>
-                        <input type="tel" id="g-phone" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-600 mb-1">Correo electrónico</label>
-                        <input type="email" id="g-email" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-600 mb-1">Contacto de emergencia</label>
-                        <input type="text" id="g-emergency" placeholder="Nombre y teléfono" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-600 mb-1">Condición alimentaria</label>
-                        <select id="g-diet" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white">
-                            <option value="Estándar">Estándar</option>
-                            <option value="Vegetariano">Vegetariano</option>
-                            <option value="Vegano">Vegano</option>
-                            <option value="Sin Gluten">Sin Gluten</option>
-                            <option value="Sin Lactosa">Sin Lactosa</option>
-                            <option value="Alergia">Alergia</option>
-                            <option value="Otra">Otra</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-2.5">
-                    <p class="text-xs font-bold text-amber-900">Plan de 3 Comidas y Asistencia Hoy</p>
-                    <div class="grid grid-cols-3 gap-2 text-xs">
-                        <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border border-amber-200">
-                            <input type="checkbox" id="g-meal-b" checked> Desayuno
-                        </label>
-                        <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border border-amber-200">
-                            <input type="checkbox" id="g-meal-l" checked> Almuerzo
-                        </label>
-                        <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border border-amber-200">
-                            <input type="checkbox" id="g-meal-d" checked> Cena
-                        </label>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2 text-xs">
-                        <label class="flex items-center gap-1.5 text-stone-700">
-                            <input type="checkbox" id="g-att-b"> Llegó Desayuno
-                        </label>
-                        <label class="flex items-center gap-1.5 text-stone-700">
-                            <input type="checkbox" id="g-att-l"> Llegó Almuerzo
-                        </label>
-                        <label class="flex items-center gap-1.5 text-stone-700">
-                            <input type="checkbox" id="g-att-d"> Llegó Cena
-                        </label>
-                    </div>
-                    <input type="text" id="g-diet-detail" placeholder="Detalle de alergia o restricción (ej. maní, mariscos...)" class="w-full px-3 py-2 rounded-lg border border-amber-200 text-xs bg-white">
-                </div>
-
                 <div>
-                    <label class="block text-xs font-semibold text-stone-600 mb-1">Notas internas</label>
-                    <textarea id="g-notes" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"></textarea>
+                    <h3 id="evg-title" class="font-bold text-base">Evento</h3>
+                    <p id="evg-meta" class="text-xs text-stone-300"></p>
                 </div>
-
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeModal('modal-guest')" class="px-4 py-2 rounded-xl text-sm text-stone-600 hover:bg-stone-100">Cancelar</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white">Guardar Huésped</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- MODAL: HUÉSPEDES DEL EVENTO -->
-    <div id="modal-event-guests" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden">
-            <div class="px-6 py-4 bg-stone-900 text-white flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                    <h3 id="evg-title" class="font-bold text-base truncate"></h3>
-                    <p id="evg-meta" class="text-xs text-stone-300 truncate"></p>
-                </div>
-                <button onclick="closeModal('modal-event-guests')" class="text-stone-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button type="button" onclick="closeModal('modal-event-guests')" class="text-stone-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-            <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
-                <div id="evg-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center"></div>
-                <div class="flex items-center justify-between">
+            <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <h4 class="font-bold text-sm text-stone-800">Huéspedes ligados a este evento</h4>
-                    <button id="evg-add-btn" class="text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-xl flex items-center gap-1">
-                        <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Agregar huésped
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button id="evg-export-btn" type="button" class="text-xs font-semibold border border-emerald-700 text-emerald-800 hover:bg-emerald-50 px-3 py-1.5 rounded-xl flex items-center gap-1">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Exportar Excel
+                        </button>
+                        <button id="evg-add-btn" type="button" class="text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-xl flex items-center gap-1">
+                            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Agregar huésped
+                        </button>
+                    </div>
                 </div>
                 <div id="evg-list" class="divide-y divide-stone-100 border border-stone-200 rounded-xl overflow-hidden"></div>
             </div>
         </div>
     </div>
 
-    <!-- MODAL: RESET -->
-    <div id="modal-reset" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <!-- ==================== MODAL: HUÉSPED ==================== -->
+    <div id="modal-guest" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+            <div class="px-6 py-4 bg-stone-900 text-white flex items-center justify-between">
+                <h3 id="modal-guest-title" class="font-bold text-base">Nuevo Huésped</h3>
+                <button type="button" onclick="closeModal('modal-guest')" class="text-stone-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="form-guest" onsubmit="handleSaveGuest(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+                <input type="hidden" id="g-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Nombre completo *</label>
+                        <input type="text" id="g-name" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">RUT / Documento *</label>
+                        <input type="text" id="g-doc" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Teléfono *</label>
+                        <input type="text" id="g-phone" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Evento</label>
+                        <select id="g-event" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Alojamiento *</label>
+                        <select id="g-lodging" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Correo</label>
+                        <input type="email" id="g-email" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Contacto emergencia</label>
+                        <input type="text" id="g-emergency" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Dieta / Condición</label>
+                        <select id="g-diet" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white">
+                            <option value="Estándar">Estándar</option>
+                            <option value="Vegetariano">Vegetariano</option>
+                            <option value="Vegano">Vegano</option>
+                            <option value="Celíaco">Celíaco / Sin Gluten</option>
+                            <option value="Alergia">Alergia Alimentaria</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Detalle dieta / alergia</label>
+                        <input type="text" id="g-diet-detail" placeholder="Ej: Sin frutos secos" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
+                    </div>
+                    <div class="sm:col-span-2 flex flex-wrap gap-4 pt-1">
+                        <label class="flex items-center gap-2 text-xs font-medium text-stone-700">
+                            <input type="checkbox" id="g-breakfast" checked class="rounded text-emerald-700"> Desayuno
+                        </label>
+                        <label class="flex items-center gap-2 text-xs font-medium text-stone-700">
+                            <input type="checkbox" id="g-lunch" checked class="rounded text-emerald-700"> Almuerzo
+                        </label>
+                        <label class="flex items-center gap-2 text-xs font-medium text-stone-700">
+                            <input type="checkbox" id="g-dinner" checked class="rounded text-emerald-700"> Cena
+                        </label>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Notas</label>
+                        <textarea id="g-notes" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-guest')" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white">Guardar Huésped</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIRMAR ELIMINAR EVENTO ==================== -->
+    <div id="modal-delete-event" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center space-y-4">
-            <h3 class="font-bold text-lg text-stone-900">¿Restaurar datos demo?</h3>
-            <p class="text-xs text-stone-500">Se restablecerán las 12 habitaciones de Casona, 20 cabañas, eventos y huéspedes de ejemplo.</p>
-            <div class="flex gap-2">
-                <button onclick="closeModal('modal-reset')" class="flex-1 py-2 rounded-xl border border-stone-200 text-sm">Cancelar</button>
-                <button onclick="confirmResetData()" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold">Restaurar</button>
+            <h3 class="font-bold text-lg text-stone-900">¿Eliminar este evento?</h3>
+            <p id="delete-event-text" class="text-sm text-stone-500">Los huéspedes asociados quedarán como particulares (sin evento).</p>
+            <div class="flex gap-3 pt-1">
+                <button type="button" onclick="closeModal('modal-delete-event')" class="flex-1 py-2 rounded-xl text-sm font-medium border border-stone-200 text-stone-600 hover:bg-stone-50">Cancelar</button>
+                <button type="button" onclick="confirmDeleteEvent()" class="flex-1 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Eliminar</button>
             </div>
         </div>
     </div>
 
-    <div id="toast-container" class="fixed bottom-20 md:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- ==================== MODAL: RESTAURAR DATOS ==================== -->
+    <div id="modal-reset" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center space-y-4">
+            <h3 class="font-bold text-lg text-stone-900">¿Restaurar datos demo?</h3>
+            <p class="text-sm text-stone-500">Se reemplazarán los datos locales por los datos de ejemplo.</p>
+            <div class="flex gap-3 pt-1">
+                <button type="button" onclick="closeModal('modal-reset')" class="flex-1 py-2 rounded-xl text-sm font-medium border border-stone-200 text-stone-600 hover:bg-stone-50">Cancelar</button>
+                <button type="button" onclick="confirmResetData()" class="flex-1 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Restaurar</button>
+            </div>
+        </div>
+    </div>
 
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
     <script>
-        const STORAGE_KEY = 'casona_cabanas_pms_v3';
+        // Configura aquí tus credenciales de Supabase si quieres sincronizar en la nube
         const SUPABASE_URL = 'https://ezuswlhbhlvkpuqbbfpk.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_XAUN38pO8N52y21cQIkyYA_6xTdsW5R';
+        const STORAGE_KEY = 'casona_cabanas_pms_v2';
+
         let supabaseClient = null;
-        try {
-            if (
-                typeof window.supabase !== 'undefined' &&
-                SUPABASE_URL.startsWith('http') &&
-                SUPABASE_ANON_KEY &&
-                SUPABASE_ANON_KEY !== 'TU_SUPABASE_ANON_KEY'
-            ) {
-                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-            }
-        } catch (err) {
-            console.error('Error inicializando Supabase:', err);
-            supabaseClient = null;
-        }
-
-        let appData = { casona: [], cabanas: [], events: [], guests: [] };
         let currentEventGuestsId = null;
-        let calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+        let pendingDeleteEventId = null;
+        let calendarCursor = new Date();
+        calendarCursor.setDate(1);
 
+        // Helpers básicos
         const escapeHtml = (str) => String(str ?? '')
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
+            .replace(/'/g, '&#039;');
 
-        const formatCLP = (amount) => new Intl.NumberFormat('es-CL', {
+        const formatCLP = (val) => new Intl.NumberFormat('es-CL', {
             style: 'currency', currency: 'CLP', maximumFractionDigits: 0
-        }).format(Number(amount) || 0);
+        }).format(Number(val) || 0);
 
-        const toDateStr = (year, month, day) => {
-            const m = String(month + 1).padStart(2, '0');
-            const d = String(day).padStart(2, '0');
-            return `${year}-${m}-${d}`;
+        const toDateStr = (d) => {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
         };
 
         const getTodayStr = (offsetDays = 0) => {
             const d = new Date();
             d.setDate(d.getDate() + offsetDays);
-            return toDateStr(d.getFullYear(), d.getMonth(), d.getDate());
+            return toDateStr(d);
         };
 
         const formatEventRange = (ev) => {
             const start = ev.startDate || ev.date || '';
             const end = ev.endDate || start;
-            if (!start) return 'Sin fecha';
-            return start === end ? start : `${start} al ${end}`;
+            return start === end ? start : `${start} → ${end}`;
         };
 
         const getEventName = (eventId) => {
+            if (!eventId) return 'Particular / Sin evento';
             const ev = appData.events.find(e => e.id === eventId);
-            return ev ? ev.name : 'Evento';
+            return ev ? ev.name : 'Particular / Sin evento';
         };
 
-        const showToast = (message, type = 'success') => {
+        const eventIncludesDate = (ev, dateStr) => {
+            const start = ev.startDate || ev.date || '';
+            const end = ev.endDate || start;
+            return start && dateStr >= start && dateStr <= end;
+        };
+
+        const rangesOverlap = (s1, e1, s2, e2) => s1 <= e2 && s2 <= e1;
+
+        const showToast = (msg, type = 'success') => {
             const container = document.getElementById('toast-container');
             if (!container) return;
             const colors = {
@@ -551,160 +560,233 @@
                 error: 'bg-rose-600 text-white'
             };
             const el = document.createElement('div');
-            el.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold`;
-            el.textContent = message;
+            el.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium`;
+            el.textContent = msg;
             container.appendChild(el);
-            setTimeout(() => el.remove(), 2800);
+            setTimeout(() => el.remove(), 3200);
         };
 
-        const viewTitles = {
-            dashboard: 'Resumen General',
-            reception: 'Recepción y Check-in',
-            events: 'Agenda de Eventos',
-            guests: 'Huéspedes y Cocina',
-            casona: 'Casona Grande (12 Hab.)',
-            cabanas: 'Cabañas (20 Unidades)'
+        const closeModal = (id) => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
         };
 
-        const switchView = (viewName) => {
-            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
-            const target = document.getElementById(`view-${viewName}`);
-            if (target) target.classList.remove('hidden');
-            document.getElementById('page-title').textContent = viewTitles[viewName] || 'Resumen General';
-
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                btn.className = btn.dataset.nav === viewName
-                    ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-stone-800 text-white'
-                    : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-400 hover:text-white hover:bg-stone-800/60';
-            });
-
-            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-                btn.className = btn.dataset.mobileNav === viewName
-                    ? 'mobile-nav-btn flex flex-col items-center gap-0.5 p-1.5 text-stone-900 font-semibold text-[10px] flex-1'
-                    : 'mobile-nav-btn flex flex-col items-center gap-0.5 p-1.5 text-stone-400 text-[10px] flex-1';
-            });
-        };
-
+        // Datos iniciales de ejemplo
         const getInitialData = () => {
-            const casona = Array.from({ length: 12 }, (_, i) => {
-                const n = String(i + 1).padStart(2, '0');
+            const today = getTodayStr(0);
+            const tomorrow = getTodayStr(1);
+            const nextWeek = getTodayStr(7);
+
+            const casona = Array.from({ length: 12 }, (_, idx) => {
+                const n = idx + 1;
+                const code = String(n).padStart(2, '0');
                 return {
-                    id: `CAS-${n}`,
-                    name: `Casona ${n}`,
+                    id: `CAS-${code}`,
+                    name: `Casona ${code}`,
                     pricePerBed: 28000,
-                    status: i === 3 ? 'Limpieza' : 'Disponible',
-                    beds: i === 0 ? [true, true, false, false] : (i === 1 ? [true, false, false, false] : [false, false, false, false])
+                    status: n === 4 ? 'Limpieza' : 'Disponible',
+                    beds: n === 1 ? [true, true, false, false] : (n === 2 ? [true, false, false, false] : [false, false, false, false])
                 };
             });
 
-            const cabanas = Array.from({ length: 20 }, (_, i) => {
-                const n = String(i + 1).padStart(2, '0');
+            const cabanas = Array.from({ length: 20 }, (_, idx) => {
+                const n = idx + 1;
+                const code = String(n).padStart(2, '0');
                 return {
-                    id: `CAB-${n}`,
-                    name: `Cabaña ${n}`,
+                    id: `CAB-${code}`,
+                    name: `Cabaña ${code}`,
                     price: 95000,
-                    status: [0, 1].includes(i) ? 'Ocupada' : (i === 5 ? 'Limpieza' : 'Disponible')
+                    status: (n === 1 || n === 2) ? 'Ocupada' : (n === 6 ? 'Limpieza' : 'Disponible')
                 };
             });
 
             const events = [
                 {
-                    id: 'EV-201', name: 'Matrimonio Valentina & Diego', client: 'Valentina Rojas', phone: '+56 9 8888 1111',
-                    startDate: getTodayStr(0), endDate: getTodayStr(1), type: 'Matrimonio', guests: 80, price: 4500000,
-                    status: 'En curso', includesLodging: true, notes: 'Ceremonia en jardín.'
+                    id: 'EVT-101',
+                    name: 'Retiro Bienestar Costa',
+                    client: 'Camila Soto',
+                    phone: '+56 9 8111 2233',
+                    startDate: today,
+                    endDate: tomorrow,
+                    type: 'Retiro',
+                    guests: 18,
+                    price: 1850000,
+                    status: 'En Curso',
+                    notes: 'Coffee break AM y PM.'
                 },
                 {
-                    id: 'EV-202', name: 'Retiro Bienestar Sur', client: 'Fundación Sur', phone: '+56 9 7777 2222',
-                    startDate: getTodayStr(4), endDate: getTodayStr(6), type: 'Retiro', guests: 35, price: 2200000,
-                    status: 'Confirmado', includesLodging: true, notes: 'Menú vegetariano predominante.'
+                    id: 'EVT-102',
+                    name: 'Encuentro Empresa Norte',
+                    client: 'Diego Paredes',
+                    phone: '+56 9 7222 4455',
+                    startDate: nextWeek,
+                    endDate: nextWeek,
+                    type: 'Empresa',
+                    guests: 24,
+                    price: 2200000,
+                    status: 'Confirmado',
+                    notes: 'Requiere proyector.'
                 }
             ];
 
             const guests = [
                 {
-                    id: 'G-1', eventId: 'EV-201', lodging: 'Cabaña 01', name: 'Javiera Paredes', doc: '17.222.333-4',
-                    phone: '+56 9 9111 2233', email: 'javiera@ejemplo.cl', emergency: 'Pedro Paredes +56988887777',
+                    id: 'GUE-101',
+                    eventId: 'EVT-101',
+                    lodging: 'Casona 01',
+                    name: 'Valentina Muñoz',
+                    doc: '17.234.567-8',
+                    phone: '+56 9 5555 1111',
+                    email: 'valentina@ejemplo.cl',
+                    emergency: 'Pedro Muñoz +56 9 4444 1111',
+                    diet: 'Vegetariano',
+                    dietDetail: 'Sin lácteos',
+                    meals: { breakfast: true, lunch: true, dinner: true },
+                    attendance: { breakfast: false, lunch: false, dinner: false, checked_in: false },
+                    checkedIn: false,
+                    notes: ''
+                },
+                {
+                    id: 'GUE-102',
+                    eventId: 'EVT-101',
+                    lodging: 'Cabaña 01',
+                    name: 'Tomás Herrera',
+                    doc: '18.999.111-2',
+                    phone: '+56 9 6666 2222',
+                    email: 'tomas@ejemplo.cl',
+                    emergency: 'Ana Herrera +56 9 3333 2222',
+                    diet: 'Estándar',
+                    dietDetail: '',
                     meals: { breakfast: true, lunch: true, dinner: true },
                     attendance: { breakfast: true, lunch: false, dinner: false, checked_in: true },
                     checkedIn: true,
-                    diet: 'Vegetariano', dietDetail: 'Sin caldos de carne', notes: 'Novia'
+                    notes: 'Llegó temprano.'
                 },
                 {
-                    id: 'G-2', eventId: 'EV-201', lodging: 'Casona 01', name: 'Matías Soto', doc: '18.333.444-5',
-                    phone: '+56 9 7777 1111', email: 'matias@ejemplo.cl', emergency: 'Ana Soto +56966665555',
+                    id: 'GUE-103',
+                    eventId: 'EVT-102',
+                    lodging: 'Cabaña 02',
+                    name: 'Javiera Rojas',
+                    doc: '19.444.333-5',
+                    phone: '+56 9 7777 3333',
+                    email: 'javiera@ejemplo.cl',
+                    emergency: '',
+                    diet: 'Celíaco',
+                    dietDetail: '100% libre de gluten',
                     meals: { breakfast: true, lunch: true, dinner: false },
                     attendance: { breakfast: false, lunch: false, dinner: false, checked_in: false },
                     checkedIn: false,
-                    diet: 'Alergia', dietDetail: 'Alergia severa a frutos secos', notes: ''
-                },
-                {
-                    id: 'G-3', eventId: 'EV-202', lodging: 'Casona 02', name: 'Andrea Morales', doc: '16.444.555-6',
-                    phone: '+56 9 8222 3344', email: 'andrea@ejemplo.cl', emergency: 'Luis Morales +56955554444',
-                    meals: { breakfast: true, lunch: true, dinner: true },
-                    attendance: { breakfast: true, lunch: true, dinner: false, checked_in: false },
-                    checkedIn: false,
-                    diet: 'Sin Gluten', dietDetail: 'Celíaca', notes: ''
+                    notes: ''
                 }
             ];
 
             return { casona, cabanas, events, guests };
         };
 
-        const saveData = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        let appData = { casona: [], cabanas: [], events: [], guests: [] };
+
+        const saveData = () => {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                console.warn('No se pudo guardar en localStorage:', e);
+            }
+        };
 
         const loadData = () => {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (raw) {
-                try {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
                     const parsed = JSON.parse(raw);
-                    appData = {
-                        casona: Array.isArray(parsed.casona) ? parsed.casona : getInitialData().casona,
-                        cabanas: Array.isArray(parsed.cabanas) ? parsed.cabanas : getInitialData().cabanas,
-                        events: Array.isArray(parsed.events) ? parsed.events : [],
-                        guests: Array.isArray(parsed.guests) ? parsed.guests : []
-                    };
-                    return;
-                } catch {}
+                    if (parsed && Array.isArray(parsed.casona) && Array.isArray(parsed.cabanas)) {
+                        appData = parsed;
+                        appData.events = Array.isArray(parsed.events) ? parsed.events : [];
+                        appData.guests = Array.isArray(parsed.guests) ? parsed.guests : [];
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('Error leyendo localStorage:', e);
             }
             appData = getInitialData();
             saveData();
         };
 
-        const populateEventSelects = () => {
-            const gEvent = document.getElementById('g-event');
-            if (gEvent) {
-                const prev = gEvent.value;
-                gEvent.innerHTML = `<option value="">Particular / Sin evento</option>` +
-                    appData.events.map(ev => `<option value="${escapeHtml(ev.id)}">${escapeHtml(ev.name)} (${escapeHtml(ev.startDate || ev.date || '')})</option>`).join('');
-                if (prev) gEvent.value = prev;
-            }
-
-            const filterEv = document.getElementById('filter-guest-event');
-            if (filterEv) {
-                const prevFilter = filterEv.value || 'Todos';
-                filterEv.innerHTML = `<option value="Todos">Todos los eventos</option><option value="__NONE__">Particular / Sin evento</option>` +
-                    appData.events.map(ev => `<option value="${escapeHtml(ev.id)}">${escapeHtml(ev.name)}</option>`).join('');
-                filterEv.value = prevFilter;
-            }
-
-            const gLodging = document.getElementById('g-lodging');
-            if (gLodging && !gLodging.options.length) {
-                const casonaOpts = appData.casona.flatMap(r => [1, 2, 3, 4].map(b => `${r.name} · Cama ${b}`));
-                const cabOpts = appData.cabanas.map(c => c.name);
-                gLodging.innerHTML = [...appData.casona.map(r => r.name), ...cabOpts, ...casonaOpts]
-                    .map(x => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join('');
-            }
+        // Navegación
+        const viewTitles = {
+            dashboard: 'Resumen',
+            reception: 'Recepción',
+            events: 'Eventos',
+            guests: 'Huéspedes y Cocina',
+            casona: 'Casona',
+            cabanas: 'Cabañas'
         };
 
-        const syncToSupabase = async (table, rows) => {
-            if (!supabaseClient) return;
+        const switchView = (viewName) => {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`view-${viewName}`);
+            if (target) target.classList.remove('hidden');
+
+            document.getElementById('page-title').textContent = viewTitles[viewName] || 'PMS';
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.nav === viewName;
+                btn.className = active
+                    ? 'nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium bg-stone-800 text-white transition-colors'
+                    : 'nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-stone-400 hover:text-white hover:bg-stone-800/70 transition-colors';
+            });
+
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                const active = btn.dataset.mobileNav === viewName;
+                btn.className = active
+                    ? 'mobile-nav-btn flex flex-col items-center gap-0.5 p-1 text-emerald-700 font-semibold text-[10px] flex-1'
+                    : 'mobile-nav-btn flex flex-col items-center gap-0.5 p-1 text-stone-400 font-medium text-[10px] flex-1';
+            });
+
+            renderAll();
+        };
+
+        // ==================== SUPABASE (OPCIONAL) ====================
+        const setSyncBadge = (online, label) => {
+            const el = document.getElementById('sync-status');
+            if (!el) return;
+            const dot = online ? 'bg-emerald-500' : 'bg-amber-400';
+            el.innerHTML = `<span class="w-2 h-2 rounded-full ${dot}"></span><span>${escapeHtml(label)}</span>`;
+        };
+
+        const initSupabase = () => {
             try {
-                const { error } = await supabaseClient.from(table).upsert(rows, { onConflict: 'id' });
-                if (error) console.error('Supabase upsert error:', table, error);
-            } catch (err) {
-                console.error('Supabase sync failed:', err);
+                if (
+                    window.supabase &&
+                    SUPABASE_URL &&
+                    SUPABASE_ANON_KEY &&
+                    !SUPABASE_URL.includes('TU_SUPABASE_URL') &&
+                    !SUPABASE_ANON_KEY.includes('TU_SUPABASE_ANON_KEY')
+                ) {
+                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                    setSyncBadge(true, 'Supabase conectado');
+                    return true;
+                }
+            } catch (e) {
+                console.warn('Error iniciando Supabase:', e);
             }
+            setSyncBadge(false, 'Modo local');
+            return false;
         };
+
+        const mapEventFromDb = (row) => ({
+            id: row.id,
+            name: row.name,
+            client: row.client,
+            phone: row.phone,
+            startDate: row.start_date,
+            endDate: row.end_date,
+            type: row.type,
+            guests: row.guests,
+            price: row.price,
+            status: row.status,
+            notes: row.notes || ''
+        });
 
         const mapEventToDb = (ev) => ({
             id: ev.id,
@@ -714,27 +796,31 @@
             start_date: ev.startDate,
             end_date: ev.endDate,
             type: ev.type,
-            guests: ev.guests,
-            price: ev.price,
+            guests: Number(ev.guests) || 0,
+            price: Number(ev.price) || 0,
             status: ev.status,
-            includes_lodging: !!ev.includesLodging,
             notes: ev.notes || ''
         });
 
-        const mapEventFromDb = (ev) => ({
-            id: ev.id,
-            name: ev.name,
-            client: ev.client,
-            phone: ev.phone,
-            startDate: ev.start_date,
-            endDate: ev.end_date,
-            type: ev.type,
-            guests: ev.guests,
-            price: ev.price,
-            status: ev.status,
-            includesLodging: !!ev.includes_lodging,
-            notes: ev.notes || ''
-        });
+        const mapGuestFromDb = (row) => {
+            const att = row.attendance || { breakfast: false, lunch: false, dinner: false };
+            return {
+                id: row.id,
+                eventId: row.event_id || '',
+                lodging: row.lodging,
+                name: row.name,
+                doc: row.doc,
+                phone: row.phone,
+                email: row.email || '',
+                emergency: row.emergency || '',
+                diet: row.diet || 'Estándar',
+                dietDetail: row.diet_detail || '',
+                meals: row.meals || { breakfast: true, lunch: true, dinner: true },
+                attendance: att,
+                checkedIn: !!att.checked_in,
+                notes: row.notes || ''
+            };
+        };
 
         const mapGuestToDb = (g) => ({
             id: g.id,
@@ -748,637 +834,438 @@
             diet: g.diet || 'Estándar',
             diet_detail: g.dietDetail || '',
             meals: g.meals || { breakfast: true, lunch: true, dinner: true },
-            attendance: { ...(g.attendance || { breakfast: false, lunch: false, dinner: false }), checked_in: !!g.checkedIn },
-            notes: g.notes || ''
-        });
-
-        const mapGuestFromDb = (g) => ({
-            id: g.id,
-            eventId: g.event_id || '',
-            lodging: g.lodging,
-            name: g.name,
-            doc: g.doc,
-            phone: g.phone,
-            email: g.email || '',
-            emergency: g.emergency || '',
-            diet: g.diet || 'Estándar',
-            dietDetail: g.diet_detail || '',
-            meals: g.meals || { breakfast: true, lunch: true, dinner: true },
-            attendance: g.attendance || { breakfast: false, lunch: false, dinner: false },
-            checkedIn: !!(g.attendance && g.attendance.checked_in),
+            attendance: { ...(g.attendance || {}), checked_in: !!g.checkedIn },
             notes: g.notes || ''
         });
 
         const loadFromSupabase = async () => {
             if (!supabaseClient) return;
             try {
-                const [casRes, cabRes, evRes, gRes] = await Promise.all([
+                const [cRes, cabRes, evRes, gRes] = await Promise.all([
                     supabaseClient.from('casona_rooms').select('*').order('id'),
                     supabaseClient.from('cabanas').select('*').order('id'),
                     supabaseClient.from('events').select('*').order('start_date'),
                     supabaseClient.from('guests').select('*').order('name')
                 ]);
-                if (casRes.data?.length) {
-                    appData.casona = casRes.data.map(r => ({
-                        id: r.id, name: r.name, pricePerBed: r.price_per_bed, status: r.status, beds: r.beds || [false,false,false,false]
+
+                if (!cRes.error && cRes.data && cRes.data.length) {
+                    appData.casona = cRes.data.map(r => ({
+                        id: r.id,
+                        name: r.name,
+                        pricePerBed: r.price_per_bed,
+                        status: r.status,
+                        beds: Array.isArray(r.beds) ? r.beds : [false, false, false, false]
                     }));
                 }
-                if (cabRes.data?.length) appData.cabanas = cabRes.data;
-                if (evRes.data) appData.events = evRes.data.map(mapEventFromDb);
-                if (gRes.data) appData.guests = gRes.data.map(mapGuestFromDb);
+                if (!cabRes.error && cabRes.data && cabRes.data.length) {
+                    appData.cabanas = cabRes.data.map(r => ({
+                        id: r.id, name: r.name, price: r.price, status: r.status
+                    }));
+                }
+                if (!evRes.error && evRes.data) {
+                    appData.events = evRes.data.map(mapEventFromDb);
+                }
+                if (!gRes.error && gRes.data) {
+                    appData.guests = gRes.data.map(mapGuestFromDb);
+                }
                 saveData();
                 renderAll();
-            } catch (err) {
-                console.error('Error cargando desde Supabase:', err);
+            } catch (e) {
+                console.warn('Error cargando Supabase:', e);
+                setSyncBadge(false, 'Sin conexión nube');
             }
         };
 
-        const subscribeRealtime = () => {
-            if (!supabaseClient) return;
-            try {
-                supabaseClient
-                    .channel('pms-realtime')
-                    .on('postgres_changes', { event: '*', schema: 'public', table: 'casona_rooms' }, loadFromSupabase)
-                    .on('postgres_changes', { event: '*', schema: 'public', table: 'cabanas' }, loadFromSupabase)
-                    .on('postgres_changes', { event: '*', schema: 'public', table: 'events' }, loadFromSupabase)
-                    .on('postgres_changes', { event: '*', schema: 'public', table: 'guests' }, loadFromSupabase)
-                    .subscribe();
-            } catch (err) {
-                console.error('Error suscribiendo Realtime:', err);
-            }
-        };
-
-        const renderDashboard = () => {
-            renderCalendarMonth();
-
-            const upcoming = appData.events.filter(e => !['Finalizado', 'Cancelado'].includes(e.status));
-            document.getElementById('list-upcoming-events').innerHTML = upcoming.length ? upcoming.map(e => {
-                const count = appData.guests.filter(g => g.eventId === e.id).length;
-                return `
-                    <div onclick="openEventGuestsModal('${escapeHtml(e.id)}')" class="p-4 flex items-center justify-between hover:bg-stone-50 cursor-pointer">
-                        <div>
-                            <p class="font-semibold text-sm text-stone-900">${escapeHtml(e.name)}</p>
-                            <p class="text-xs text-stone-500">${escapeHtml(formatEventRange(e))} • ${count} huéspedes</p>
-                        </div>
-                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">${escapeHtml(e.status)}</span>
-                    </div>`;
-            }).join('') : `<div class="p-6 text-center text-xs text-stone-400">No hay eventos activos.</div>`;
-        };
-
+        // ==================== RENDER: CALENDARIO (RESUMEN) ====================
         const changeCalendarMonth = (delta) => {
-            calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + delta, 1);
-            renderCalendarMonth();
+            calendarCursor.setMonth(calendarCursor.getMonth() + delta);
+            renderCalendar();
         };
 
-        const goToCurrentCalendarMonth = () => {
-            const now = new Date();
-            calendarCursor = new Date(now.getFullYear(), now.getMonth(), 1);
-            renderCalendarMonth();
+        const goToCalendarToday = () => {
+            calendarCursor = new Date();
+            calendarCursor.setDate(1);
+            renderCalendar();
         };
 
-        const renderCalendarMonth = () => {
-            const titleEl = document.getElementById('calendar-month-title');
-            const gridEl = document.getElementById('calendar-month-grid');
-            if (!titleEl || !gridEl) return;
+        const renderCalendar = () => {
+            const label = document.getElementById('calendar-month-label');
+            const grid = document.getElementById('calendar-grid');
+            if (!label || !grid) return;
 
             const year = calendarCursor.getFullYear();
             const month = calendarCursor.getMonth();
-            titleEl.textContent = calendarCursor.toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
+            label.textContent = calendarCursor.toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
 
-            const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
+            const firstDay = new Date(year, month, 1);
+            const startOffset = (firstDay.getDay() + 6) % 7; // Lunes = 0
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             const todayStr = getTodayStr(0);
 
-            const activeEvents = appData.events.filter(ev => ev.status !== 'Cancelado');
             const cells = [];
-
-            for (let i = 0; i < firstWeekday; i++) {
-                cells.push(`<div class="min-h-[82px] rounded-xl bg-stone-50/70 border border-stone-100"></div>`);
+            for (let i = 0; i < startOffset; i++) {
+                cells.push('<div class="min-h-[76px] sm:min-h-[96px] rounded-xl bg-stone-50/70"></div>');
             }
 
             for (let day = 1; day <= daysInMonth; day++) {
-                const dateStr = toDateStr(year, month, day);
-                const dayEvents = activeEvents.filter(ev => {
-                    const start = ev.startDate || ev.date;
-                    const end = ev.endDate || start;
-                    return start && end && dateStr >= start && dateStr <= end;
-                });
-
+                const dateStr = toDateStr(new Date(year, month, day));
                 const isToday = dateStr === todayStr;
-                const hasEvents = dayEvents.length > 0;
+                const dayEvents = appData.events.filter(ev => eventIncludesDate(ev, dateStr));
 
-                const eventsHtml = dayEvents.map(ev => `
-                    <button type="button" onclick="openEventGuestsModal('${escapeHtml(ev.id)}')" class="w-full text-left truncate text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-700 text-white hover:bg-emerald-800" title="${escapeHtml(ev.name)}">
+                const eventBadges = dayEvents.map(ev => `
+                    <button type="button" onclick="openEventGuestsModal('${escapeHtml(ev.id)}')" class="w-full text-left text-[10px] sm:text-xs font-semibold px-1.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-200 truncate transition-colors">
                         ${escapeHtml(ev.name)}
                     </button>
                 `).join('');
 
                 cells.push(`
-                    <div class="min-h-[82px] rounded-xl p-1.5 border flex flex-col gap-1 ${hasEvents ? 'bg-emerald-50/80 border-emerald-300' : 'bg-white border-stone-200'} ${isToday ? 'ring-2 ring-stone-900' : ''}">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold ${isToday ? 'text-stone-900 underline' : (hasEvents ? 'text-emerald-900' : 'text-stone-600')}">${day}</span>
-                            ${hasEvents ? `<span class="w-2 h-2 rounded-full bg-emerald-600"></span>` : ''}
-                        </div>
-                        <div class="space-y-1 overflow-hidden">
-                            ${eventsHtml}
-                        </div>
+                    <div class="min-h-[76px] sm:min-h-[96px] p-1.5 sm:p-2 rounded-xl border ${isToday ? 'border-emerald-600 bg-emerald-50/40' : 'border-stone-200 bg-white'} flex flex-col gap-1">
+                        <span class="text-xs font-bold ${isToday ? 'text-emerald-700' : 'text-stone-700'}">${day}</span>
+                        <div class="flex flex-col gap-1 overflow-hidden">${eventBadges}</div>
                     </div>
                 `);
             }
 
-            gridEl.innerHTML = cells.join('');
+            grid.innerHTML = cells.join('');
+        };
+
+        // ==================== RENDER: RECEPCIÓN (SOLO HOY) ====================
+        const renderReception = () => {
+            const todayStr = getTodayStr(0);
+            const todayEvents = appData.events.filter(ev => eventIncludesDate(ev, todayStr));
+            const todayEventIds = new Set(todayEvents.map(ev => ev.id));
+
+            const subtitle = document.getElementById('reception-subtitle');
+            const listEl = document.getElementById('reception-list');
+            const pendingEl = document.getElementById('rec-pending-count');
+            const arrivedEl = document.getElementById('rec-arrived-count');
+            const totalEl = document.getElementById('rec-total-count');
+
+            if (todayEvents.length === 0) {
+                if (subtitle) subtitle.textContent = 'No hay ningún evento programado para hoy.';
+                pendingEl.textContent = '0';
+                arrivedEl.textContent = '0';
+                totalEl.textContent = '0';
+                listEl.innerHTML = `
+                    <div class="md:col-span-2 bg-white rounded-2xl border border-stone-200 p-8 text-center text-stone-500 text-sm">
+                        No hay eventos para el día de hoy (${todayStr}).
+                    </div>
+                `;
+                return;
+            }
+
+            if (subtitle) {
+                subtitle.textContent = `Evento de hoy: ${todayEvents.map(e => e.name).join(', ')}`;
+            }
+
+            const todayGuests = appData.guests.filter(g => g.eventId && todayEventIds.has(g.eventId));
+            const arrivedCount = todayGuests.filter(g => g.checkedIn).length;
+            const pendingCount = todayGuests.length - arrivedCount;
+
+            pendingEl.textContent = pendingCount;
+            arrivedEl.textContent = arrivedCount;
+            totalEl.textContent = todayGuests.length;
+
+            const query = (document.getElementById('rec-search')?.value || '').toLowerCase();
+            const filter = document.getElementById('rec-filter')?.value || 'Todos';
+
+            const filtered = todayGuests.filter(g => {
+                const matchText = g.name.toLowerCase().includes(query) ||
+                    (g.doc || '').toLowerCase().includes(query) ||
+                    (g.lodging || '').toLowerCase().includes(query);
+                if (!matchText) return false;
+                if (filter === 'Pendiente') return !g.checkedIn;
+                if (filter === 'Llegó') return !!g.checkedIn;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="md:col-span-2 bg-white rounded-2xl border border-stone-200 p-6 text-center text-stone-400 text-sm">No hay huéspedes que coincidan con el filtro.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(g => `
+                <div class="bg-white rounded-2xl border ${g.checkedIn ? 'border-emerald-200 bg-emerald-50/20' : 'border-stone-200'} p-4 shadow-sm flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h4 class="font-bold text-stone-900">${escapeHtml(g.name)}</h4>
+                            <p class="text-xs text-stone-500">${escapeHtml(g.doc)} • ${escapeHtml(g.phone)}</p>
+                            <p class="text-xs text-emerald-700 font-medium mt-1">${escapeHtml(getEventName(g.eventId))}</p>
+                        </div>
+                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${g.checkedIn ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                            ${g.checkedIn ? 'Ya llegó' : 'Por llegar'}
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-3 border-t border-stone-100">
+                        <div class="text-xs">
+                            <span class="text-stone-400 block">Alojamiento asignado</span>
+                            <span class="font-bold text-stone-800 text-sm">${escapeHtml(g.lodging || 'Sin asignar')}</span>
+                        </div>
+                        <button type="button" onclick="toggleGuestCheckIn('${escapeHtml(g.id)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${g.checkedIn ? 'bg-stone-200 hover:bg-stone-300 text-stone-800' : 'bg-emerald-700 hover:bg-emerald-800 text-white'}">
+                            ${g.checkedIn ? 'Desmarcar llegada' : 'Marcar: Ya llegó'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        const toggleGuestCheckIn = async (guestId) => {
+            const g = appData.guests.find(x => x.id === guestId);
+            if (!g) return;
+            g.checkedIn = !g.checkedIn;
+            g.attendance = { ...(g.attendance || {}), checked_in: g.checkedIn };
+            saveData();
+            if (supabaseClient) {
+                await supabaseClient.from('guests').update({ attendance: g.attendance }).eq('id', g.id);
+            }
+            renderAll();
+            showToast(g.checkedIn ? `${g.name} marcado como llegado.` : `Check-in revertido para ${g.name}.`, 'info');
+        };
+
+        // ==================== RENDER: EVENTOS ====================
+        const populateEventSelects = () => {
+            const gEvent = document.getElementById('g-event');
+            if (gEvent) {
+                const prev = gEvent.value;
+                gEvent.innerHTML = `<option value="">Particular / Sin evento</option>` +
+                    appData.events.map(ev => `<option value="${escapeHtml(ev.id)}">${escapeHtml(ev.name)}</option>`).join('');
+                gEvent.value = prev;
+            }
+
+            const filterEv = document.getElementById('filter-guest-event');
+            if (filterEv) {
+                const prevFilter = filterEv.value || 'Todos';
+                filterEv.innerHTML = `<option value="Todos">Todos los eventos</option><option value="__NONE__">Particular / Sin evento</option>` +
+                    appData.events.map(ev => `<option value="${escapeHtml(ev.id)}">${escapeHtml(ev.name)}</option>`).join('');
+                filterEv.value = prevFilter;
+            }
+
+            const exportEv = document.getElementById('export-event-select');
+            if (exportEv) {
+                const prevExport = exportEv.value;
+                exportEv.innerHTML = `<option value="">Elegir evento...</option>` +
+                    appData.events.map(ev => `<option value="${escapeHtml(ev.id)}">${escapeHtml(ev.name)}</option>`).join('');
+                if (prevExport && appData.events.some(ev => ev.id === prevExport)) {
+                    exportEv.value = prevExport;
+                }
+            }
+
+            const gLodging = document.getElementById('g-lodging');
+            if (gLodging) {
+                const prevLodging = gLodging.value;
+                const options = [
+                    ...appData.casona.map(r => r.name),
+                    ...appData.cabanas.map(c => c.name)
+                ];
+                gLodging.innerHTML = options.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+                if (prevLodging && options.includes(prevLodging)) gLodging.value = prevLodging;
+            }
         };
 
         const renderEvents = () => {
             const grid = document.getElementById('events-grid');
             if (!grid) return;
-            grid.innerHTML = appData.events.length ? appData.events.map(ev => {
-                const safeId = escapeHtml(ev.id);
-                const count = appData.guests.filter(g => g.eventId === ev.id).length;
-                return `
-                    <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex flex-col justify-between gap-3">
-                        <div class="space-y-1.5">
-                            <div class="flex items-start justify-between gap-2">
-                                <h4 class="font-bold text-stone-900 text-sm">${escapeHtml(ev.name)}</h4>
-                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 shrink-0">${escapeHtml(ev.status)}</span>
-                            </div>
-                            <p class="text-xs text-stone-500">${escapeHtml(formatEventRange(ev))} • ${escapeHtml(ev.type)}</p>
-                            <p class="text-xs text-stone-600">Cliente: <span class="font-semibold">${escapeHtml(ev.client)}</span> (${escapeHtml(ev.phone)})</p>
-                            <p class="text-xs text-stone-600">Asistentes: <span class="font-semibold">${Number(ev.guests) || 0}</span> • Ligados: <span class="font-semibold">${count}</span> • Valor: <span class="font-semibold">${formatCLP(ev.price)}</span></p>
-                            ${ev.notes ? `<p class="text-xs text-stone-500 italic">${escapeHtml(ev.notes)}</p>` : ''}
-                        </div>
-                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-stone-100">
-                            <button onclick="openEventGuestsModal('${safeId}')" class="text-xs font-semibold text-emerald-700 hover:underline">Ver huéspedes</button>
-                            <div class="flex items-center gap-2">
-                                <button onclick="openEventModal('${safeId}')" class="text-xs font-semibold text-stone-700 hover:text-stone-900">Editar</button>
-                                <button onclick="deleteEvent('${safeId}')" class="text-xs font-semibold text-rose-600 hover:underline">Eliminar</button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('') : `<div class="col-span-full bg-white rounded-2xl border border-stone-200 p-8 text-center text-xs text-stone-400">No hay eventos registrados.</div>`;
-        };
-
-        const renderReception = () => {
-            const q = (document.getElementById('search-reception')?.value || '').toLowerCase();
-            const statusFilter = document.getElementById('filter-reception-status')?.value || 'Todos';
-            const todayStr = getTodayStr(0);
-
-            const todayEventIds = new Set(
-                appData.events
-                    .filter(ev => {
-                        if (ev.status === 'Cancelado') return false;
-                        const start = ev.startDate || ev.date;
-                        const end = ev.endDate || start;
-                        return start && end && todayStr >= start && todayStr <= end;
-                    })
-                    .map(ev => ev.id)
-            );
-
-            const dayGuests = appData.guests.filter(g => g.eventId && todayEventIds.has(g.eventId));
-
-            const total = dayGuests.length;
-            const arrived = dayGuests.filter(g => !!g.checkedIn).length;
-            const pending = total - arrived;
-
-            const pendingEl = document.getElementById('reception-pending-count');
-            const arrivedEl = document.getElementById('reception-arrived-count');
-            const totalEl = document.getElementById('reception-total-count');
-            if (pendingEl) pendingEl.textContent = pending;
-            if (arrivedEl) arrivedEl.textContent = arrived;
-            if (totalEl) totalEl.textContent = total;
-
-            const listEl = document.getElementById('reception-list');
-            if (!listEl) return;
-
-            if (todayEventIds.size === 0) {
-                listEl.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-stone-200 p-8 text-center text-xs text-stone-400">No hay evento programado para hoy (${escapeHtml(todayStr)}).</div>`;
+            if (appData.events.length === 0) {
+                grid.innerHTML = `<div class="md:col-span-2 xl:col-span-3 bg-white rounded-2xl border border-stone-200 p-8 text-center text-stone-400 text-sm">No hay eventos registrados.</div>`;
                 return;
             }
 
-            const filtered = dayGuests.filter(g => {
-                const evName = g.eventId ? getEventName(g.eventId) : 'Particular';
-                const matchQ = !q ||
-                    g.name.toLowerCase().includes(q) ||
-                    g.doc.toLowerCase().includes(q) ||
-                    g.lodging.toLowerCase().includes(q) ||
-                    evName.toLowerCase().includes(q);
-                const matchStatus = statusFilter === 'Todos' ||
-                    (statusFilter === 'Llegó' ? !!g.checkedIn : !g.checkedIn);
-                return matchQ && matchStatus;
-            });
-
-            listEl.innerHTML = filtered.length ? filtered.map(g => {
-                const safeId = escapeHtml(g.id);
-                const isArrived = !!g.checkedIn;
-                const lodgingInfo = getLodgingDetails(g.lodging);
-                const evLabel = g.eventId ? getEventName(g.eventId) : 'Particular / Sin evento';
-
+            grid.innerHTML = appData.events.map(ev => {
+                const count = appData.guests.filter(g => g.eventId === ev.id).length;
                 return `
-                    <div class="bg-white rounded-2xl border ${isArrived ? 'border-emerald-300 bg-emerald-50/30' : 'border-stone-200'} p-4 shadow-sm flex flex-col justify-between gap-3">
-                        <div class="space-y-1.5">
+                    <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+                        <div class="cursor-pointer" onclick="openEventGuestsModal('${escapeHtml(ev.id)}')">
                             <div class="flex items-start justify-between gap-2">
-                                <div>
-                                    <h4 class="font-bold text-stone-900 text-sm">${escapeHtml(g.name)}</h4>
-                                    <p class="text-xs text-stone-500">${escapeHtml(g.doc)} • ${escapeHtml(g.phone)}</p>
-                                </div>
-                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isArrived ? 'bg-emerald-700 text-white' : 'bg-amber-100 text-amber-800'}">
-                                    ${isArrived ? 'Ya llegó' : 'Por llegar'}
-                                </span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-700">${escapeHtml(ev.type)}</span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${escapeHtml(ev.status)}</span>
                             </div>
-
-                            <div class="rounded-xl bg-stone-900 text-white p-3 space-y-1">
-                                <p class="text-[10px] uppercase tracking-wide text-stone-400 font-semibold">Asignación para traslado</p>
-                                <p class="text-sm font-bold text-emerald-300">${escapeHtml(g.lodging || 'Sin asignar')}</p>
-                                <p class="text-xs text-stone-200">${escapeHtml(lodgingInfo)}</p>
+                            <h4 class="font-bold text-stone-900 text-base mt-2">${escapeHtml(ev.name)}</h4>
+                            <p class="text-xs text-stone-500 mt-1">${escapeHtml(formatEventRange(ev))}</p>
+                            <p class="text-xs text-stone-600 mt-1">${escapeHtml(ev.client)} • ${escapeHtml(ev.phone)}</p>
+                            <div class="flex items-center justify-between text-xs mt-3 pt-2 border-t border-stone-100">
+                                <span class="font-semibold text-stone-700">${count} huéspedes inscritos</span>
+                                <span class="font-bold text-emerald-700">${formatCLP(ev.price)}</span>
                             </div>
-
-                            <p class="text-xs text-stone-600">Evento: <span class="font-semibold">${escapeHtml(evLabel)}</span></p>
-                            ${g.diet && g.diet !== 'Estándar' ? `<p class="text-xs font-semibold text-rose-700">Dieta/Alergia: ${escapeHtml(g.diet)} ${g.dietDetail ? `(${escapeHtml(g.dietDetail)})` : ''}</p>` : ''}
                         </div>
-
-                        <div class="flex items-center gap-2 pt-2 border-t border-stone-100">
-                            <button onclick="toggleGuestArrival('${safeId}')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold transition ${isArrived ? 'bg-stone-200 text-stone-800 hover:bg-stone-300' : 'bg-emerald-700 text-white hover:bg-emerald-800'}">
-                                ${isArrived ? 'Marcar pendiente' : '✓ Ya llegó (Check-in)'}
-                            </button>
-                            <button onclick="openGuestModal('${safeId}')" class="py-2 px-3 rounded-xl text-xs font-semibold border border-stone-200 text-stone-700 hover:bg-stone-50">
-                                Editar
-                            </button>
+                        <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-stone-100">
+                            <button type="button" onclick="exportEventToExcel('${escapeHtml(ev.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100">Excel</button>
+                            <button type="button" onclick="openEventModal('${escapeHtml(ev.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200">Editar</button>
+                            <button type="button" onclick="requestDeleteEvent('${escapeHtml(ev.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100">Eliminar</button>
                         </div>
                     </div>
                 `;
-            }).join('') : `<div class="col-span-full bg-white rounded-2xl border border-stone-200 p-8 text-center text-xs text-stone-400">No hay huéspedes que coincidan con el filtro.</div>`;
+            }).join('');
         };
 
-        const getLodgingDetails = (lodging) => {
-            if (!lodging) return 'Sin habitación registrada';
-            const cab = appData.cabanas.find(c => c.name === lodging);
-            if (cab) {
-                return `Cabaña privada (2 pers., baño privado) • Estado: ${cab.status}`;
-            }
-            const baseRoomName = lodging.split(' · ')[0];
-            const room = appData.casona.find(r => r.name === baseRoomName);
-            if (room) {
-                const occBeds = (room.beds || []).filter(Boolean).length;
-                return `Casona compartida (4 camas, ${occBeds}/4 ocupadas) • Estado: ${room.status}`;
-            }
-            return 'Alojamiento registrado';
-        };
+        const openEventModal = (eventId = null) => {
+            document.getElementById('form-event').reset();
+            document.getElementById('ev-id').value = eventId || '';
+            document.getElementById('modal-event-title').textContent = eventId ? 'Editar Evento' : 'Nuevo Evento';
 
-        const toggleGuestArrival = (guestId) => {
-            const g = appData.guests.find(x => x.id === guestId);
-            if (!g) return;
-            g.checkedIn = !g.checkedIn;
-            g.attendance = { ...(g.attendance || { breakfast: false, lunch: false, dinner: false }), checked_in: g.checkedIn };
-            saveData();
-            syncToSupabase('guests', [mapGuestToDb(g)]);
-            renderAll();
-            showToast(g.checkedIn ? `${g.name} marcado como Ya llegó (${g.lodging}).` : `${g.name} vuelto a Por llegar.`, 'success');
-        };
-
-        const renderGuests = () => {
-            const q = (document.getElementById('search-guests')?.value || '').toLowerCase();
-            const eventFilter = document.getElementById('filter-guest-event')?.value || 'Todos';
-            const dietFilter = document.getElementById('filter-guest-diet')?.value || 'Todas';
-
-            const filtered = appData.guests.filter(g => {
-                const matchQ = !q ||
-                    g.name.toLowerCase().includes(q) ||
-                    g.doc.toLowerCase().includes(q) ||
-                    g.lodging.toLowerCase().includes(q);
-                const matchEvent = eventFilter === 'Todos' ||
-                    (eventFilter === '__NONE__' ? !g.eventId : g.eventId === eventFilter);
-                const matchDiet = dietFilter === 'Todas' || g.diet === dietFilter;
-                return matchQ && matchEvent && matchDiet;
-            });
-
-            document.getElementById('kitchen-breakfast').textContent = filtered.filter(g => g.meals?.breakfast).length;
-            document.getElementById('kitchen-lunch').textContent = filtered.filter(g => g.meals?.lunch).length;
-            document.getElementById('kitchen-dinner').textContent = filtered.filter(g => g.meals?.dinner).length;
-            document.getElementById('kitchen-alerts').textContent = filtered.filter(g => g.diet !== 'Estándar').length;
-
-            document.getElementById('guests-table-body').innerHTML = filtered.length ? filtered.map(g => {
-                const safeId = escapeHtml(g.id);
-                const safeEventId = escapeHtml(g.eventId);
-                return `
-                <tr class="hover:bg-stone-50">
-                    <td class="px-4 py-3">
-                        <p class="font-semibold text-stone-900">${escapeHtml(g.name)}</p>
-                        <p class="text-xs text-stone-500">${escapeHtml(g.doc)} • ${escapeHtml(g.phone)}</p>
-                    </td>
-                    <td class="px-4 py-3">
-                        ${g.eventId ? `<button onclick="openEventGuestsModal('${safeEventId}')" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 hover:bg-purple-100">${escapeHtml(getEventName(g.eventId))}</button>` : `<span class="text-xs text-stone-400">Particular</span>`}
-                    </td>
-                    <td class="px-4 py-3 text-xs font-medium text-stone-700">${escapeHtml(g.lodging)}</td>
-                    <td class="px-4 py-3">
-                        <div class="flex gap-1">
-                            <button onclick="toggleMealAtt('${safeId}','breakfast')" class="px-2 py-0.5 rounded text-[11px] font-bold ${g.attendance?.breakfast ? 'bg-emerald-700 text-white' : (g.meals?.breakfast ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-400')}">D</button>
-                            <button onclick="toggleMealAtt('${safeId}','lunch')" class="px-2 py-0.5 rounded text-[11px] font-bold ${g.attendance?.lunch ? 'bg-emerald-700 text-white' : (g.meals?.lunch ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-400')}">A</button>
-                            <button onclick="toggleMealAtt('${safeId}','dinner')" class="px-2 py-0.5 rounded text-[11px] font-bold ${g.attendance?.dinner ? 'bg-emerald-700 text-white' : (g.meals?.dinner ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-400')}">C</button>
-                        </div>
-                    </td>
-                    <td class="px-4 py-3">
-                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${g.diet === 'Estándar' ? 'bg-stone-100 text-stone-600' : 'bg-rose-100 text-rose-700'}">${escapeHtml(g.diet)}</span>
-                        ${g.dietDetail ? `<p class="text-[11px] text-rose-700 mt-0.5">${escapeHtml(g.dietDetail)}</p>` : ''}
-                    </td>
-                    <td class="px-4 py-3 text-right whitespace-nowrap">
-                        <button onclick="openGuestModal('${safeId}')" class="text-xs font-semibold text-stone-700 hover:text-emerald-700 mr-2">Editar</button>
-                        <button onclick="deleteGuest('${safeId}')" class="text-xs font-semibold text-rose-600 hover:underline">Eliminar</button>
-                    </td>
-                </tr>
-            `;
-            }).join('') : `<tr><td colspan="6" class="p-6 text-center text-xs text-stone-400">No hay huéspedes con ese filtro.</td></tr>`;
-        };
-
-        const renderCasona = () => {
-            document.getElementById('casona-grid').innerHTML = appData.casona.map(r => `
-                <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-3">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h4 class="font-bold text-stone-900">${escapeHtml(r.name)}</h4>
-                            <p class="text-xs text-stone-500">${formatCLP(r.pricePerBed)} / cama</p>
-                        </div>
-                        <select onchange="changeCasonaStatus('${escapeHtml(r.id)}', this.value)" class="text-xs border border-stone-200 rounded-lg px-2 py-1 bg-stone-50">
-                            <option value="Disponible" ${r.status === 'Disponible' ? 'selected' : ''}>Disponible</option>
-                            <option value="Limpieza" ${r.status === 'Limpieza' ? 'selected' : ''}>Limpieza</option>
-                            <option value="Mantenimiento" ${r.status === 'Mantenimiento' ? 'selected' : ''}>Mantenimiento</option>
-                        </select>
-                    </div>
-                    <div class="grid grid-cols-4 gap-1.5">
-                        ${r.beds.map((occ, idx) => `
-                            <button onclick="toggleBed('${escapeHtml(r.id)}', ${idx})" class="py-2 rounded-xl text-[11px] font-bold border ${occ ? 'bg-rose-600 text-white border-rose-600' : 'bg-emerald-50 text-emerald-800 border-emerald-200'}">
-                                Cama ${idx + 1}
-                            </button>
-                        `).join('')}
-                    </div>
-                </div>
-            `).join('');
-        };
-
-        const renderCabanas = () => {
-            document.getElementById('cabanas-grid').innerHTML = appData.cabanas.map(c => `
-                <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex flex-col justify-between gap-3">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h4 class="font-bold text-stone-900">${escapeHtml(c.name)}</h4>
-                            <p class="text-xs text-stone-500">2 pers. • Baño privado</p>
-                        </div>
-                        <span class="text-xs font-bold px-2.5 py-1 rounded-full ${c.status === 'Disponible' ? 'bg-emerald-100 text-emerald-700' : (c.status === 'Ocupada' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700')}">${escapeHtml(c.status)}</span>
-                    </div>
-                    <div class="flex items-center justify-between pt-2 border-t border-stone-100">
-                        <span class="text-xs font-bold text-stone-800">${formatCLP(c.price)}</span>
-                        <select onchange="changeCabanaStatus('${escapeHtml(c.id)}', this.value)" class="text-xs border border-stone-200 rounded-lg px-2 py-1 bg-stone-50">
-                            <option value="Disponible" ${c.status === 'Disponible' ? 'selected' : ''}>Disponible</option>
-                            <option value="Ocupada" ${c.status === 'Ocupada' ? 'selected' : ''}>Ocupada</option>
-                            <option value="Limpieza" ${c.status === 'Limpieza' ? 'selected' : ''}>Limpieza</option>
-                            <option value="Mantenimiento" ${c.status === 'Mantenimiento' ? 'selected' : ''}>Mantenimiento</option>
-                        </select>
-                    </div>
-                </div>
-            `).join('');
-        };
-
-        const toggleBed = (roomId, idx) => {
-            const r = appData.casona.find(x => x.id === roomId);
-            if (!r) return;
-            r.beds[idx] = !r.beds[idx];
-            saveData();
-            syncToSupabase('casona_rooms', [{ id: r.id, name: r.name, price_per_bed: r.pricePerBed, status: r.status, beds: r.beds }]);
-            renderAll();
-        };
-
-        const changeCasonaStatus = (id, status) => {
-            const r = appData.casona.find(x => x.id === id);
-            if (r) {
-                r.status = status;
-                saveData();
-                syncToSupabase('casona_rooms', [{ id: r.id, name: r.name, price_per_bed: r.pricePerBed, status: r.status, beds: r.beds }]);
-                renderAll();
-            }
-        };
-
-        const changeCabanaStatus = (id, status) => {
-            const c = appData.cabanas.find(x => x.id === id);
-            if (c) {
-                c.status = status;
-                saveData();
-                syncToSupabase('cabanas', [c]);
-                renderAll();
-            }
-        };
-
-        const toggleMealAtt = (guestId, meal) => {
-            const g = appData.guests.find(x => x.id === guestId);
-            if (!g) return;
-            g.attendance = g.attendance || { breakfast: false, lunch: false, dinner: false };
-            g.attendance[meal] = !g.attendance[meal];
-            saveData();
-            syncToSupabase('guests', [mapGuestToDb(g)]);
-            renderAll();
-            if (currentEventGuestsId) openEventGuestsModal(currentEventGuestsId);
-        };
-
-        const openEventModal = (id = null) => {
-            populateEventSelects();
-            document.getElementById('ev-id').value = '';
-            document.getElementById('ev-name').value = '';
-            document.getElementById('ev-client').value = '';
-            document.getElementById('ev-phone').value = '';
-            document.getElementById('ev-start-date').value = getTodayStr(3);
-            document.getElementById('ev-end-date').value = getTodayStr(3);
-            document.getElementById('ev-type').value = 'Matrimonio';
-            document.getElementById('ev-guests').value = 50;
-            document.getElementById('ev-price').value = 1500000;
-            document.getElementById('ev-status').value = 'Cotizado';
-            document.getElementById('ev-lodging').checked = true;
-            document.getElementById('ev-notes').value = '';
-            document.getElementById('modal-event-title').textContent = 'Nuevo Evento';
-
-            if (id) {
-                const ev = appData.events.find(e => e.id === id);
+            if (eventId) {
+                const ev = appData.events.find(e => e.id === eventId);
                 if (ev) {
-                    document.getElementById('modal-event-title').textContent = 'Editar Evento';
-                    document.getElementById('ev-id').value = ev.id;
                     document.getElementById('ev-name').value = ev.name;
                     document.getElementById('ev-client').value = ev.client;
                     document.getElementById('ev-phone').value = ev.phone;
-                    document.getElementById('ev-start-date').value = ev.startDate || ev.date || getTodayStr(3);
-                    document.getElementById('ev-end-date').value = ev.endDate || ev.startDate || ev.date || getTodayStr(3);
-                    document.getElementById('ev-type').value = ev.type;
-                    document.getElementById('ev-guests').value = ev.guests;
-                    document.getElementById('ev-price').value = ev.price;
-                    document.getElementById('ev-status').value = ev.status;
-                    document.getElementById('ev-lodging').checked = !!ev.includesLodging;
+                    document.getElementById('ev-start').value = ev.startDate || '';
+                    document.getElementById('ev-end').value = ev.endDate || ev.startDate || '';
+                    document.getElementById('ev-type').value = ev.type || 'Otro';
+                    document.getElementById('ev-status').value = ev.status || 'Cotizado';
+                    document.getElementById('ev-guests').value = ev.guests || 0;
+                    document.getElementById('ev-price').value = ev.price || 0;
                     document.getElementById('ev-notes').value = ev.notes || '';
                 }
+            } else {
+                const today = getTodayStr(0);
+                document.getElementById('ev-start').value = today;
+                document.getElementById('ev-end').value = today;
             }
             document.getElementById('modal-event').classList.remove('hidden');
         };
 
-        const handleSaveEvent = (e) => {
+        const handleSaveEvent = async (e) => {
             e.preventDefault();
-            const startDate = document.getElementById('ev-start-date').value;
-            const endDate = document.getElementById('ev-end-date').value;
+            const id = document.getElementById('ev-id').value;
+            const startDate = document.getElementById('ev-start').value;
+            const endDate = document.getElementById('ev-end').value;
+
             if (endDate < startDate) {
-                showToast('La fecha de término no puede ser anterior a la de inicio.', 'error');
+                showToast('La fecha de término no puede ser anterior al inicio.', 'error');
                 return;
             }
-            const id = document.getElementById('ev-id').value;
 
-            const hasConflict = appData.events.some(ev => {
-                if (ev.id === id || ev.status === 'Cancelado') return false;
-                const evStart = ev.startDate || ev.date;
-                const evEnd = ev.endDate || evStart;
-                return evStart && evEnd && startDate <= evEnd && endDate >= evStart;
-            });
-            if (hasConflict) {
-                showToast('Ya existe un evento en esa fecha. Solo se permite uno por fecha.', 'error');
+            // Regla: Solo 1 evento por fecha (sin solapamiento)
+            const conflict = appData.events.find(ev =>
+                ev.id !== id && rangesOverlap(startDate, endDate, ev.startDate, ev.endDate || ev.startDate)
+            );
+            if (conflict) {
+                showToast(`Ya existe el evento "${conflict.name}" en esas fechas.`, 'error');
                 return;
             }
 
             const payload = {
-                id: id || 'EV-' + Math.floor(100 + Math.random() * 900),
+                id: id || 'EVT-' + Math.floor(1000 + Math.random() * 9000),
                 name: document.getElementById('ev-name').value.trim(),
                 client: document.getElementById('ev-client').value.trim(),
                 phone: document.getElementById('ev-phone').value.trim(),
                 startDate,
                 endDate,
                 type: document.getElementById('ev-type').value,
-                guests: parseInt(document.getElementById('ev-guests').value, 10),
-                price: parseInt(document.getElementById('ev-price').value, 10),
                 status: document.getElementById('ev-status').value,
-                includesLodging: document.getElementById('ev-lodging').checked,
+                guests: Number(document.getElementById('ev-guests').value) || 0,
+                price: Number(document.getElementById('ev-price').value) || 0,
                 notes: document.getElementById('ev-notes').value.trim()
             };
-            const idx = appData.events.findIndex(x => x.id === id);
-            if (idx >= 0) appData.events[idx] = payload;
-            else appData.events.unshift(payload);
+
+            if (id) {
+                const idx = appData.events.findIndex(ev => ev.id === id);
+                if (idx >= 0) appData.events[idx] = payload;
+            } else {
+                appData.events.push(payload);
+            }
+
             saveData();
-            syncToSupabase('events', [mapEventToDb(payload)]);
+            if (supabaseClient) {
+                await supabaseClient.from('events').upsert(mapEventToDb(payload));
+            }
             closeModal('modal-event');
             renderAll();
-            showToast('Evento guardado.', 'success');
+            showToast(id ? 'Evento actualizado.' : 'Evento creado.', 'success');
         };
 
-        const deleteEvent = async (eventId) => {
+        const requestDeleteEvent = (eventId) => {
+            pendingDeleteEventId = eventId;
             const ev = appData.events.find(e => e.id === eventId);
-            if (!ev) return;
+            document.getElementById('delete-event-text').textContent = ev
+                ? `¿Seguro que quieres eliminar "${ev.name}"? Sus huéspedes quedarán sin evento.`
+                : 'Los huéspedes quedarán sin evento.';
+            document.getElementById('modal-delete-event').classList.remove('hidden');
+        };
 
-            appData.events = appData.events.filter(e => e.id !== eventId);
-            appData.guests = appData.guests.map(g => g.eventId === eventId ? { ...g, eventId: '' } : g);
+        const confirmDeleteEvent = async () => {
+            if (!pendingDeleteEventId) return;
+            const eventId = pendingDeleteEventId;
+            pendingDeleteEventId = null;
+
+            appData.events = appData.events.filter(ev => ev.id !== eventId);
+            appData.guests.forEach(g => {
+                if (g.eventId === eventId) g.eventId = '';
+            });
             saveData();
 
             if (supabaseClient) {
-                try {
-                    await supabaseClient.from('guests').update({ event_id: null }).eq('event_id', eventId);
-                    const { error } = await supabaseClient.from('events').delete().eq('id', eventId);
-                    if (error) console.error('Supabase delete event error:', error);
-                } catch (err) {
-                    console.error('Error eliminando evento en Supabase:', err);
-                }
+                await supabaseClient.from('guests').update({ event_id: null }).eq('event_id', eventId);
+                await supabaseClient.from('events').delete().eq('id', eventId);
             }
 
-            if (currentEventGuestsId === eventId) {
-                closeModal('modal-event-guests');
+            closeModal('modal-delete-event');
+            renderAll();
+            showToast('Evento eliminado.', 'info');
+        };
+
+        // ==================== EXPORTAR EVENTO A EXCEL (CSV) ====================
+        const csvCell = (val) => {
+            const s = String(val ?? '').replace(/\r?\n/g, ' ');
+            return `"${s.replace(/"/g, '""')}"`;
+        };
+
+        const exportSelectedEventToExcel = () => {
+            const select = document.getElementById('export-event-select');
+            const eventId = select ? select.value : '';
+            if (!eventId) {
+                showToast('Primero elige un evento para exportar.', 'error');
+                return;
             }
-            renderAll();
-            showToast(`Evento "${ev.name}" eliminado.`, 'info');
+            exportEventToExcel(eventId);
         };
 
-        const openGuestModal = (id = null, presetEventId = '') => {
-            populateEventSelects();
-            document.getElementById('g-id').value = '';
-            document.getElementById('g-event').value = presetEventId || '';
-            document.getElementById('g-lodging').value = 'Casona 01';
-            document.getElementById('g-name').value = '';
-            document.getElementById('g-doc').value = '';
-            document.getElementById('g-phone').value = '';
-            document.getElementById('g-email').value = '';
-            document.getElementById('g-emergency').value = '';
-            document.getElementById('g-diet').value = 'Estándar';
-            document.getElementById('g-meal-b').checked = true;
-            document.getElementById('g-meal-l').checked = true;
-            document.getElementById('g-meal-d').checked = true;
-            document.getElementById('g-att-b').checked = false;
-            document.getElementById('g-att-l').checked = false;
-            document.getElementById('g-att-d').checked = false;
-            document.getElementById('g-diet-detail').value = '';
-            document.getElementById('g-notes').value = '';
-            document.getElementById('modal-guest-title').textContent = 'Nuevo Huésped';
-
-            if (id) {
-                const g = appData.guests.find(x => x.id === id);
-                if (g) {
-                    document.getElementById('modal-guest-title').textContent = 'Editar Huésped';
-                    document.getElementById('g-id').value = g.id;
-                    document.getElementById('g-event').value = g.eventId || '';
-                    document.getElementById('g-lodging').value = g.lodging || 'Casona 01';
-                    document.getElementById('g-name').value = g.name;
-                    document.getElementById('g-doc').value = g.doc;
-                    document.getElementById('g-phone').value = g.phone;
-                    document.getElementById('g-email').value = g.email || '';
-                    document.getElementById('g-emergency').value = g.emergency || '';
-                    document.getElementById('g-diet').value = g.diet || 'Estándar';
-                    document.getElementById('g-meal-b').checked = !!g.meals?.breakfast;
-                    document.getElementById('g-meal-l').checked = !!g.meals?.lunch;
-                    document.getElementById('g-meal-d').checked = !!g.meals?.dinner;
-                    document.getElementById('g-att-b').checked = !!g.attendance?.breakfast;
-                    document.getElementById('g-att-l').checked = !!g.attendance?.lunch;
-                    document.getElementById('g-att-d').checked = !!g.attendance?.dinner;
-                    document.getElementById('g-diet-detail').value = g.dietDetail || '';
-                    document.getElementById('g-notes').value = g.notes || '';
-                }
+        const exportEventToExcel = (eventId) => {
+            const ev = appData.events.find(e => e.id === eventId);
+            if (!ev) {
+                showToast('No se encontró el evento seleccionado.', 'error');
+                return;
             }
-            document.getElementById('modal-guest').classList.remove('hidden');
-        };
-
-        const handleSaveGuest = (e) => {
-            e.preventDefault();
-            const id = document.getElementById('g-id').value;
-            const existing = id ? appData.guests.find(x => x.id === id) : null;
-            const payload = {
-                id: id || 'G-' + Date.now(),
-                eventId: document.getElementById('g-event').value,
-                lodging: document.getElementById('g-lodging').value,
-                name: document.getElementById('g-name').value.trim(),
-                doc: document.getElementById('g-doc').value.trim(),
-                phone: document.getElementById('g-phone').value.trim(),
-                email: document.getElementById('g-email').value.trim(),
-                emergency: document.getElementById('g-emergency').value.trim(),
-                diet: document.getElementById('g-diet').value,
-                meals: {
-                    breakfast: document.getElementById('g-meal-b').checked,
-                    lunch: document.getElementById('g-meal-l').checked,
-                    dinner: document.getElementById('g-meal-d').checked
-                },
-                attendance: {
-                    breakfast: document.getElementById('g-att-b').checked,
-                    lunch: document.getElementById('g-att-l').checked,
-                    dinner: document.getElementById('g-att-d').checked,
-                    checked_in: !!existing?.checkedIn
-                },
-                checkedIn: !!existing?.checkedIn,
-                dietDetail: document.getElementById('g-diet-detail').value.trim(),
-                notes: document.getElementById('g-notes').value.trim()
-            };
-            const idx = appData.guests.findIndex(x => x.id === id);
-            if (idx >= 0) appData.guests[idx] = payload;
-            else appData.guests.unshift(payload);
-            saveData();
-            syncToSupabase('guests', [mapGuestToDb(payload)]);
-            closeModal('modal-guest');
-            renderAll();
-            if (currentEventGuestsId) openEventGuestsModal(currentEventGuestsId);
-            showToast('Huésped guardado.', 'success');
-        };
-
-        const deleteGuest = async (id) => {
-            appData.guests = appData.guests.filter(g => g.id !== id);
-            saveData();
-            if (supabaseClient) await supabaseClient.from('guests').delete().eq('id', id);
-            renderAll();
-            if (currentEventGuestsId) openEventGuestsModal(currentEventGuestsId);
-            showToast('Huésped eliminado.', 'info');
+            const guests = appData.guests.filter(g => g.eventId === eventId);
+            const headers = [
+                'Evento', 'Fecha Inicio', 'Fecha Término', 'Nombre', 'RUT / Documento',
+                'Teléfono', 'Correo', 'Contacto Emergencia', 'Alojamiento', 'Check-in (Llegó)',
+                'Dieta / Condición', 'Detalle Dieta / Alergia', 'Desayuno', 'Almuerzo', 'Cena',
+                'Llegó Desayuno', 'Llegó Almuerzo', 'Llegó Cena', 'Notas'
+            ];
+            const rows = guests.map(g => [
+                ev.name,
+                ev.startDate || '',
+                ev.endDate || ev.startDate || '',
+                g.name,
+                g.doc,
+                g.phone,
+                g.email || '',
+                g.emergency || '',
+                g.lodging || '',
+                g.checkedIn ? 'Sí' : 'No',
+                g.diet || 'Estándar',
+                g.dietDetail || '',
+                g.meals?.breakfast ? 'Sí' : 'No',
+                g.meals?.lunch ? 'Sí' : 'No',
+                g.meals?.dinner ? 'Sí' : 'No',
+                g.attendance?.breakfast ? 'Sí' : 'No',
+                g.attendance?.lunch ? 'Sí' : 'No',
+                g.attendance?.dinner ? 'Sí' : 'No',
+                g.notes || ''
+            ]);
+            const csvLines = [headers, ...rows].map(row => row.map(csvCell).join(';')).join('\r\n');
+            const blob = new Blob(['\uFEFF' + csvLines], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const safeName = ev.name.toLowerCase().replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'evento';
+            a.href = url;
+            a.download = `evento_${safeName}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Exportado "${ev.name}" (${guests.length} personas).`, 'success');
         };
 
         const openEventGuestsModal = (eventId) => {
@@ -1388,73 +1275,314 @@
             const list = appData.guests.filter(g => g.eventId === eventId);
 
             document.getElementById('evg-title').textContent = ev.name;
-            document.getElementById('evg-meta').textContent = `${formatEventRange(ev)} • Cliente: ${ev.client} • ${list.length} huéspedes ligados`;
+            document.getElementById('evg-meta').textContent = `${formatEventRange(ev)} • ${ev.client} • ${list.length} huéspedes`;
             document.getElementById('evg-add-btn').onclick = () => openGuestModal(null, eventId);
+            document.getElementById('evg-export-btn').onclick = () => exportEventToExcel(eventId);
 
-            document.getElementById('evg-summary').innerHTML = `
-                <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5"><span class="text-[11px] text-amber-800 block">Desayunos</span><strong class="text-lg text-amber-900">${list.filter(g => g.meals?.breakfast).length}</strong></div>
-                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5"><span class="text-[11px] text-emerald-800 block">Almuerzos</span><strong class="text-lg text-emerald-900">${list.filter(g => g.meals?.lunch).length}</strong></div>
-                <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5"><span class="text-[11px] text-indigo-800 block">Cenas</span><strong class="text-lg text-indigo-900">${list.filter(g => g.meals?.dinner).length}</strong></div>
-                <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5"><span class="text-[11px] text-rose-800 block">Dietas/Alergias</span><strong class="text-lg text-rose-900">${list.filter(g => g.diet !== 'Estándar').length}</strong></div>
-            `;
-
-            document.getElementById('evg-list').innerHTML = list.length ? list.map(g => {
-                const safeId = escapeHtml(g.id);
-                return `
-                <div class="p-3.5 flex flex-wrap items-center justify-between gap-2 bg-white">
-                    <div>
-                        <p class="font-semibold text-sm text-stone-900">${escapeHtml(g.name)} <span class="text-xs font-normal text-stone-500">• ${escapeHtml(g.lodging)}</span></p>
-                        <p class="text-xs text-stone-500">${escapeHtml(g.doc)} • ${escapeHtml(g.phone)} • <strong class="text-rose-700">${escapeHtml(g.diet)}</strong> ${g.dietDetail ? `(${escapeHtml(g.dietDetail)})` : ''}</p>
+            const container = document.getElementById('evg-list');
+            if (list.length === 0) {
+                container.innerHTML = `<div class="p-6 text-center text-sm text-stone-400">No hay huéspedes inscritos aún.</div>`;
+            } else {
+                container.innerHTML = list.map(g => `
+                    <div class="p-3.5 flex items-center justify-between gap-3 bg-white">
+                        <div>
+                            <p class="font-semibold text-sm text-stone-900">${escapeHtml(g.name)}</p>
+                            <p class="text-xs text-stone-500">${escapeHtml(g.lodging)} • ${escapeHtml(g.diet)}${g.dietDetail ? ' (' + escapeHtml(g.dietDetail) + ')' : ''}</p>
+                        </div>
+                        <button type="button" onclick="openGuestModal('${escapeHtml(g.id)}')" class="text-xs font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 px-3 py-1.5 rounded-lg">Editar</button>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="toggleMealAtt('${safeId}','breakfast')" class="px-2 py-1 rounded text-xs font-bold ${g.attendance?.breakfast ? 'bg-emerald-700 text-white' : 'bg-stone-100 text-stone-600'}">D</button>
-                        <button onclick="toggleMealAtt('${safeId}','lunch')" class="px-2 py-1 rounded text-xs font-bold ${g.attendance?.lunch ? 'bg-emerald-700 text-white' : 'bg-stone-100 text-stone-600'}">A</button>
-                        <button onclick="toggleMealAtt('${safeId}','dinner')" class="px-2 py-1 rounded text-xs font-bold ${g.attendance?.dinner ? 'bg-emerald-700 text-white' : 'bg-stone-100 text-stone-600'}">C</button>
-                        <button onclick="openGuestModal('${safeId}')" class="px-2.5 py-1 rounded-lg border border-stone-200 text-xs font-semibold">Editar</button>
-                    </div>
-                </div>
-            `;
-            }).join('') : `<div class="p-6 text-center text-xs text-stone-400">Aún no hay huéspedes ligados a este evento.</div>`;
-
+                `).join('');
+            }
             document.getElementById('modal-event-guests').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
         };
 
-        const closeModal = (id) => {
-            document.getElementById(id).classList.add('hidden');
-            if (id === 'modal-event-guests') currentEventGuestsId = null;
+        // ==================== RENDER: HUÉSPEDES Y COCINA ====================
+        const renderGuests = () => {
+            const query = (document.getElementById('search-guests')?.value || '').toLowerCase();
+            const evFilter = document.getElementById('filter-guest-event')?.value || 'Todos';
+            const tbody = document.getElementById('guests-table-body');
+            if (!tbody) return;
+
+            const filtered = appData.guests.filter(g => {
+                if (evFilter === '__NONE__' && g.eventId) return false;
+                if (evFilter !== 'Todos' && evFilter !== '__NONE__' && g.eventId !== evFilter) return false;
+                if (!query) return true;
+                return (
+                    g.name.toLowerCase().includes(query) ||
+                    (g.doc || '').toLowerCase().includes(query) ||
+                    (g.diet || '').toLowerCase().includes(query) ||
+                    (g.dietDetail || '').toLowerCase().includes(query)
+                );
+            });
+
+            document.getElementById('k-breakfast').textContent = filtered.filter(g => g.meals?.breakfast).length;
+            document.getElementById('k-lunch').textContent = filtered.filter(g => g.meals?.lunch).length;
+            document.getElementById('k-dinner').textContent = filtered.filter(g => g.meals?.dinner).length;
+            document.getElementById('k-diets').textContent = filtered.filter(g => g.diet && g.diet !== 'Estándar').length;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-stone-400 text-sm">No se encontraron huéspedes.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(g => {
+                const mealBtn = (key, label) => {
+                    const active = !!g.meals?.[key];
+                    const attended = !!g.attendance?.[key];
+                    if (!active) return `<span class="text-[10px] px-2 py-0.5 rounded bg-stone-100 text-stone-400">${label}: No</span>`;
+                    return `<button type="button" onclick="toggleMealAttendance('${escapeHtml(g.id)}','${key}')" class="text-[10px] font-semibold px-2 py-1 rounded-lg ${attended ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-800'}">${label}: ${attended ? 'Sí' : 'Pend.'}</button>`;
+                };
+
+                return `
+                    <tr class="hover:bg-stone-50">
+                        <td class="px-4 py-3">
+                            <p class="font-semibold text-stone-900">${escapeHtml(g.name)}</p>
+                            <p class="text-xs text-stone-500">${escapeHtml(g.doc)} • ${escapeHtml(g.phone)}</p>
+                        </td>
+                        <td class="px-4 py-3">
+                            <p class="text-xs font-semibold text-emerald-800">${escapeHtml(getEventName(g.eventId))}</p>
+                            <p class="text-xs text-stone-500">${escapeHtml(g.lodging)}</p>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${g.diet !== 'Estándar' ? 'bg-rose-100 text-rose-700' : 'bg-stone-100 text-stone-600'}">${escapeHtml(g.diet)}</span>
+                            ${g.dietDetail ? `<p class="text-[11px] text-stone-500 mt-1">${escapeHtml(g.dietDetail)}</p>` : ''}
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <div class="flex flex-wrap justify-center gap-1">
+                                ${mealBtn('breakfast', 'D')}
+                                ${mealBtn('lunch', 'A')}
+                                ${mealBtn('dinner', 'C')}
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+                            <button type="button" onclick="openGuestModal('${escapeHtml(g.id)}')" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700">Editar</button>
+                            <button type="button" onclick="deleteGuest('${escapeHtml(g.id)}')" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700">Borrar</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
         };
+
+        const toggleMealAttendance = async (guestId, mealKey) => {
+            const g = appData.guests.find(x => x.id === guestId);
+            if (!g) return;
+            g.attendance = { ...(g.attendance || {}), [mealKey]: !g.attendance?.[mealKey] };
+            saveData();
+            if (supabaseClient) {
+                await supabaseClient.from('guests').update({ attendance: g.attendance }).eq('id', g.id);
+            }
+            renderGuests();
+        };
+
+        const openGuestModal = (guestId = null, prefillEventId = '') => {
+            populateEventSelects();
+            document.getElementById('form-guest').reset();
+            document.getElementById('g-id').value = guestId || '';
+            document.getElementById('modal-guest-title').textContent = guestId ? 'Editar Huésped' : 'Nuevo Huésped';
+
+            if (guestId) {
+                const g = appData.guests.find(x => x.id === guestId);
+                if (g) {
+                    document.getElementById('g-name').value = g.name;
+                    document.getElementById('g-doc').value = g.doc;
+                    document.getElementById('g-phone').value = g.phone;
+                    document.getElementById('g-event').value = g.eventId || '';
+                    document.getElementById('g-lodging').value = g.lodging || '';
+                    document.getElementById('g-email').value = g.email || '';
+                    document.getElementById('g-emergency').value = g.emergency || '';
+                    document.getElementById('g-diet').value = g.diet || 'Estándar';
+                    document.getElementById('g-diet-detail').value = g.dietDetail || '';
+                    document.getElementById('g-breakfast').checked = !!g.meals?.breakfast;
+                    document.getElementById('g-lunch').checked = !!g.meals?.lunch;
+                    document.getElementById('g-dinner').checked = !!g.meals?.dinner;
+                    document.getElementById('g-notes').value = g.notes || '';
+                }
+            } else if (prefillEventId) {
+                document.getElementById('g-event').value = prefillEventId;
+            }
+            document.getElementById('modal-guest').classList.remove('hidden');
+        };
+
+        const handleSaveGuest = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('g-id').value;
+            const existing = id ? appData.guests.find(g => g.id === id) : null;
+
+            const payload = {
+                id: id || 'GUE-' + Math.floor(1000 + Math.random() * 9000),
+                eventId: document.getElementById('g-event').value || '',
+                lodging: document.getElementById('g-lodging').value,
+                name: document.getElementById('g-name').value.trim(),
+                doc: document.getElementById('g-doc').value.trim(),
+                phone: document.getElementById('g-phone').value.trim(),
+                email: document.getElementById('g-email').value.trim(),
+                emergency: document.getElementById('g-emergency').value.trim(),
+                diet: document.getElementById('g-diet').value,
+                dietDetail: document.getElementById('g-diet-detail').value.trim(),
+                meals: {
+                    breakfast: document.getElementById('g-breakfast').checked,
+                    lunch: document.getElementById('g-lunch').checked,
+                    dinner: document.getElementById('g-dinner').checked
+                },
+                attendance: existing ? existing.attendance : { breakfast: false, lunch: false, dinner: false, checked_in: false },
+                checkedIn: existing ? !!existing.checkedIn : false,
+                notes: document.getElementById('g-notes').value.trim()
+            };
+
+            if (id && existing) {
+                const idx = appData.guests.findIndex(g => g.id === id);
+                if (idx >= 0) appData.guests[idx] = payload;
+            } else {
+                appData.guests.unshift(payload);
+            }
+
+            saveData();
+            if (supabaseClient) {
+                await supabaseClient.from('guests').upsert(mapGuestToDb(payload));
+            }
+            closeModal('modal-guest');
+            renderAll();
+            if (currentEventGuestsId && !document.getElementById('modal-event-guests').classList.contains('hidden')) {
+                openEventGuestsModal(currentEventGuestsId);
+            }
+            showToast(id ? 'Huésped actualizado.' : 'Huésped agregado.', 'success');
+        };
+
+        const deleteGuest = async (guestId) => {
+            appData.guests = appData.guests.filter(g => g.id !== guestId);
+            saveData();
+            if (supabaseClient) {
+                await supabaseClient.from('guests').delete().eq('id', guestId);
+            }
+            renderAll();
+            showToast('Huésped eliminado.', 'info');
+        };
+
+        // ==================== RENDER: CASONA & CABAÑAS ====================
+        const renderCasona = () => {
+            const grid = document.getElementById('casona-grid');
+            if (!grid) return;
+            grid.innerHTML = appData.casona.map(room => {
+                const occupiedBeds = room.beds.filter(Boolean).length;
+                return `
+                    <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="font-bold text-stone-900">${escapeHtml(room.name)}</h4>
+                                <p class="text-[11px] text-stone-500">${occupiedBeds}/4 camas ocupadas</p>
+                            </div>
+                            <select onchange="changeCasonaStatus('${escapeHtml(room.id)}', this.value)" class="text-xs border border-stone-200 rounded-lg px-2 py-1 bg-stone-50">
+                                <option value="Disponible" ${room.status === 'Disponible' ? 'selected' : ''}>Disponible</option>
+                                <option value="Limpieza" ${room.status === 'Limpieza' ? 'selected' : ''}>Limpieza</option>
+                                <option value="Mantenimiento" ${room.status === 'Mantenimiento' ? 'selected' : ''}>Mant.</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            ${room.beds.map((occ, i) => `
+                                <button type="button" onclick="toggleCasonaBed('${escapeHtml(room.id)}', ${i})" class="py-2 px-2 rounded-xl text-xs font-semibold border transition-colors ${occ ? 'bg-rose-100 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'}">
+                                    Cama ${i + 1}: ${occ ? 'Ocupada' : 'Libre'}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        const toggleCasonaBed = async (roomId, bedIndex) => {
+            const room = appData.casona.find(r => r.id === roomId);
+            if (!room) return;
+            room.beds[bedIndex] = !room.beds[bedIndex];
+            saveData();
+            if (supabaseClient) {
+                await supabaseClient.from('casona_rooms').update({ beds: room.beds }).eq('id', roomId);
+            }
+            renderCasona();
+        };
+
+        const changeCasonaStatus = async (roomId, newStatus) => {
+            const room = appData.casona.find(r => r.id === roomId);
+            if (!room) return;
+            room.status = newStatus;
+            saveData();
+            if (supabaseClient) {
+                await supabaseClient.from('casona_rooms').update({ status: newStatus }).eq('id', roomId);
+            }
+            renderCasona();
+        };
+
+        const renderCabanas = () => {
+            const grid = document.getElementById('cabanas-grid');
+            if (!grid) return;
+            const badgeMap = {
+                Disponible: 'bg-emerald-100 text-emerald-800',
+                Ocupada: 'bg-rose-100 text-rose-800',
+                Limpieza: 'bg-amber-100 text-amber-800',
+                Mantenimiento: 'bg-stone-200 text-stone-700'
+            };
+            grid.innerHTML = appData.cabanas.map(c => `
+                <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h4 class="font-bold text-stone-900">${escapeHtml(c.name)}</h4>
+                            <p class="text-xs text-stone-500">${formatCLP(c.price)} / noche</p>
+                        </div>
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badgeMap[c.status] || badgeMap.Disponible}">${escapeHtml(c.status)}</span>
+                    </div>
+                    <select onchange="changeCabanaStatus('${escapeHtml(c.id)}', this.value)" class="w-full text-xs border border-stone-200 rounded-xl px-2.5 py-1.5 bg-stone-50">
+                        <option value="Disponible" ${c.status === 'Disponible' ? 'selected' : ''}>Disponible</option>
+                        <option value="Ocupada" ${c.status === 'Ocupada' ? 'selected' : ''}>Ocupada</option>
+                        <option value="Limpieza" ${c.status === 'Limpieza' ? 'selected' : ''}>Limpieza</option>
+                        <option value="Mantenimiento" ${c.status === 'Mantenimiento' ? 'selected' : ''}>Mantenimiento</option>
+                    </select>
+                </div>
+            `).join('');
+        };
+
+        const changeCabanaStatus = async (cabId, newStatus) => {
+            const c = appData.cabanas.find(x => x.id === cabId);
+            if (!c) return;
+            c.status = newStatus;
+            saveData();
+            if (supabaseClient) {
+                await supabaseClient.from('cabanas').update({ status: newStatus }).eq('id', cabId);
+            }
+            renderCabanas();
+        };
+
+        // Restaurar datos demo
         const openResetModal = () => document.getElementById('modal-reset').classList.remove('hidden');
         const confirmResetData = () => {
-            localStorage.removeItem(STORAGE_KEY);
-            loadData();
+            appData = getInitialData();
+            saveData();
             closeModal('modal-reset');
             renderAll();
-            showToast('Datos demo restaurados.', 'info');
+            showToast('Datos de ejemplo restaurados.', 'info');
         };
 
+        // Render global
         const renderAll = () => {
             populateEventSelects();
-            renderDashboard();
+            renderCalendar();
             renderReception();
             renderEvents();
             renderGuests();
             renderCasona();
             renderCabanas();
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         };
 
+        // Inicio
         window.onload = () => {
-            try {
-                document.getElementById('current-date').textContent = new Date().toLocaleDateString('es-CL', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-            } catch {}
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('es-CL', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
             loadData();
-            try {
-                renderAll();
-            } catch (err) {
-                console.error('Error en renderAll inicial:', err);
+            renderAll();
+            if (initSupabase()) {
+                loadFromSupabase();
             }
-            loadFromSupabase();
-            subscribeRealtime();
         };
     </script>
 </body>
