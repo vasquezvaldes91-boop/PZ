@@ -97,8 +97,8 @@
         <!-- Scrollable Area -->
         <main class="flex-1 overflow-y-auto p-4 sm:p-6 pb-24 md:pb-6 space-y-6">
 
-            <!-- RESUMEN COMPARTIDO (VISIBLE EN TODAS LAS SECCIONES) -->
-            <section id="shared-summary" class="space-y-6">
+            <!-- DASHBOARD -->
+            <section id="view-dashboard" class="view-section space-y-6">
                 <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-5 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
@@ -131,33 +131,6 @@
                     <div id="calendar-month-grid" class="grid grid-cols-7 gap-1.5"></div>
                 </div>
 
-                <!-- Cocina Hoy -->
-                <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-5">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                        <h3 class="font-bold text-stone-900 flex items-center gap-2">
-                            <i data-lucide="utensils" class="w-4 h-4 text-emerald-700"></i> Resumen de Cocina Hoy
-                        </h3>
-                        <button onclick="switchView('guests')" class="text-xs font-semibold text-emerald-700 hover:underline">Ver detalle completo →</button>
-                    </div>
-                    <div class="grid grid-cols-3 gap-3">
-                        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 text-center">
-                            <span class="text-xs font-semibold text-amber-800 block">Desayunos</span>
-                            <span id="dash-meals-breakfast" class="text-2xl font-extrabold text-amber-900">0</span>
-                        </div>
-                        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 text-center">
-                            <span class="text-xs font-semibold text-emerald-800 block">Almuerzos</span>
-                            <span id="dash-meals-lunch" class="text-2xl font-extrabold text-emerald-900">0</span>
-                        </div>
-                        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 text-center">
-                            <span class="text-xs font-semibold text-indigo-800 block">Cenas</span>
-                            <span id="dash-meals-dinner" class="text-2xl font-extrabold text-indigo-900">0</span>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- DASHBOARD -->
-            <section id="view-dashboard" class="view-section space-y-6">
                 <!-- Próximos Eventos -->
                 <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
                     <div class="px-5 py-3.5 border-b border-stone-100 flex items-center justify-between">
@@ -513,8 +486,8 @@
 
     <script>
         const STORAGE_KEY = 'casona_cabanas_pms_v3';
-        const SUPABASE_URL = 'TU_SUPABASE_URL';
-        const SUPABASE_ANON_KEY = 'TU_SUPABASE_ANON_KEY';
+        const SUPABASE_URL = 'https://ezuswlhbhlvkpuqbbfpk.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_XAUN38pO8N52y21cQIkyYA_6xTdsW5R';
         let supabaseClient = null;
         try {
             if (
@@ -838,13 +811,6 @@
         const renderDashboard = () => {
             renderCalendarMonth();
 
-            const b = appData.guests.filter(g => g.meals?.breakfast).length;
-            const l = appData.guests.filter(g => g.meals?.lunch).length;
-            const d = appData.guests.filter(g => g.meals?.dinner).length;
-            document.getElementById('dash-meals-breakfast').textContent = b;
-            document.getElementById('dash-meals-lunch').textContent = l;
-            document.getElementById('dash-meals-dinner').textContent = d;
-
             const upcoming = appData.events.filter(e => !['Finalizado', 'Cancelado'].includes(e.status));
             document.getElementById('list-upcoming-events').innerHTML = upcoming.length ? upcoming.map(e => {
                 const count = appData.guests.filter(g => g.eventId === e.id).length;
@@ -956,9 +922,23 @@
         const renderReception = () => {
             const q = (document.getElementById('search-reception')?.value || '').toLowerCase();
             const statusFilter = document.getElementById('filter-reception-status')?.value || 'Todos';
+            const todayStr = getTodayStr(0);
 
-            const total = appData.guests.length;
-            const arrived = appData.guests.filter(g => !!g.checkedIn).length;
+            const todayEventIds = new Set(
+                appData.events
+                    .filter(ev => {
+                        if (ev.status === 'Cancelado') return false;
+                        const start = ev.startDate || ev.date;
+                        const end = ev.endDate || start;
+                        return start && end && todayStr >= start && todayStr <= end;
+                    })
+                    .map(ev => ev.id)
+            );
+
+            const dayGuests = appData.guests.filter(g => g.eventId && todayEventIds.has(g.eventId));
+
+            const total = dayGuests.length;
+            const arrived = dayGuests.filter(g => !!g.checkedIn).length;
             const pending = total - arrived;
 
             const pendingEl = document.getElementById('reception-pending-count');
@@ -968,7 +948,15 @@
             if (arrivedEl) arrivedEl.textContent = arrived;
             if (totalEl) totalEl.textContent = total;
 
-            const filtered = appData.guests.filter(g => {
+            const listEl = document.getElementById('reception-list');
+            if (!listEl) return;
+
+            if (todayEventIds.size === 0) {
+                listEl.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-stone-200 p-8 text-center text-xs text-stone-400">No hay evento programado para hoy (${escapeHtml(todayStr)}).</div>`;
+                return;
+            }
+
+            const filtered = dayGuests.filter(g => {
                 const evName = g.eventId ? getEventName(g.eventId) : 'Particular';
                 const matchQ = !q ||
                     g.name.toLowerCase().includes(q) ||
@@ -979,9 +967,6 @@
                     (statusFilter === 'Llegó' ? !!g.checkedIn : !g.checkedIn);
                 return matchQ && matchStatus;
             });
-
-            const listEl = document.getElementById('reception-list');
-            if (!listEl) return;
 
             listEl.innerHTML = filtered.length ? filtered.map(g => {
                 const safeId = escapeHtml(g.id);
