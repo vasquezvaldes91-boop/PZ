@@ -34,8 +34,8 @@
     <!-- Sidebar Desktop -->
     <aside class="hidden md:flex flex-col w-64 bg-stone-900 text-stone-100 h-full shrink-0 shadow-xl">
         <div class="p-5 flex items-center gap-3 border-b border-stone-800">
-            <div class="w-10 h-10 rounded-xl bg-emerald-700 flex items-center justify-center text-white shadow">
-                <i data-lucide="trees" class="w-5 h-5"></i>
+            <div class="w-10 h-10 rounded-xl bg-emerald-700 flex items-center justify-center shadow">
+                <i data-lucide="trees" class="w-5 h-5 text-white"></i>
             </div>
             <div>
                 <h1 class="font-bold text-base leading-tight">Casona & Cabañas</h1>
@@ -46,6 +46,9 @@
         <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
             <button onclick="switchView('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-stone-800 text-white">
                 <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Resumen
+            </button>
+            <button onclick="switchView('reception')" data-nav="reception" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-400 hover:text-white hover:bg-stone-800/60">
+                <i data-lucide="concierge-bell" class="w-4 h-4"></i> Recepción
             </button>
             <button onclick="switchView('events')" data-nav="events" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-stone-400 hover:text-white hover:bg-stone-800/60">
                 <i data-lucide="sparkles" class="w-4 h-4"></i> Eventos
@@ -94,8 +97,8 @@
         <!-- Scrollable Area -->
         <main class="flex-1 overflow-y-auto p-4 sm:p-6 pb-24 md:pb-6 space-y-6">
 
-            <!-- DASHBOARD -->
-            <section id="view-dashboard" class="view-section space-y-6">
+            <!-- RESUMEN COMPARTIDO (VISIBLE EN TODAS LAS SECCIONES) -->
+            <section id="shared-summary" class="space-y-6">
                 <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-5 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
@@ -151,7 +154,10 @@
                         </div>
                     </div>
                 </div>
+            </section>
 
+            <!-- DASHBOARD -->
+            <section id="view-dashboard" class="view-section space-y-6">
                 <!-- Próximos Eventos -->
                 <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
                     <div class="px-5 py-3.5 border-b border-stone-100 flex items-center justify-between">
@@ -160,6 +166,35 @@
                     </div>
                     <div id="list-upcoming-events" class="divide-y divide-stone-100"></div>
                 </div>
+            </section>
+
+            <!-- RECEPTION -->
+            <section id="view-reception" class="view-section hidden space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="bg-white p-4 rounded-2xl border border-stone-200">
+                        <span class="text-xs font-medium text-stone-500">Por Llegar</span>
+                        <p id="reception-pending-count" class="text-2xl font-bold text-amber-700 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-stone-200">
+                        <span class="text-xs font-medium text-stone-500">Ya Llegaron (Check-in)</span>
+                        <p id="reception-arrived-count" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-stone-200">
+                        <span class="text-xs font-medium text-stone-500">Total Huéspedes</span>
+                        <p id="reception-total-count" class="text-2xl font-bold text-stone-900 mt-1">0</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" id="search-reception" oninput="renderReception()" placeholder="Buscar huésped, RUT, evento o habitación..." class="flex-1 px-4 py-2.5 rounded-xl border border-stone-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                    <select id="filter-reception-status" onchange="renderReception()" class="px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                        <option value="Todos">Todos</option>
+                        <option value="Pendiente">Pendientes de llegar</option>
+                        <option value="Llegó">Ya llegaron</option>
+                    </select>
+                </div>
+
+                <div id="reception-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
             </section>
 
             <!-- EVENTS -->
@@ -255,6 +290,9 @@
     <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-stone-200 flex justify-around py-1.5 px-1 z-30">
         <button onclick="switchView('dashboard')" data-mobile-nav="dashboard" class="mobile-nav-btn flex flex-col items-center gap-0.5 p-1.5 text-stone-900 font-semibold text-[10px] flex-1">
             <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Resumen</span>
+        </button>
+        <button onclick="switchView('reception')" data-mobile-nav="reception" class="mobile-nav-btn flex flex-col items-center gap-0.5 p-1.5 text-stone-400 text-[10px] flex-1">
+            <i data-lucide="concierge-bell" class="w-4 h-4"></i><span>Recepción</span>
         </button>
         <button onclick="switchView('events')" data-mobile-nav="events" class="mobile-nav-btn flex flex-col items-center gap-0.5 p-1.5 text-stone-400 text-[10px] flex-1">
             <i data-lucide="sparkles" class="w-4 h-4"></i><span>Eventos</span>
@@ -475,8 +513,8 @@
 
     <script>
         const STORAGE_KEY = 'casona_cabanas_pms_v3';
-        const SUPABASE_URL = 'https://ezuswlhbhlvkpuqbbfpk.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_XAUN38pO8N52y21cQIkyYA_6xTdsW5R';
+        const SUPABASE_URL = 'TU_SUPABASE_URL';
+        const SUPABASE_ANON_KEY = 'TU_SUPABASE_ANON_KEY';
         let supabaseClient = null;
         try {
             if (
@@ -548,6 +586,7 @@
 
         const viewTitles = {
             dashboard: 'Resumen General',
+            reception: 'Recepción y Check-in',
             events: 'Agenda de Eventos',
             guests: 'Huéspedes y Cocina',
             casona: 'Casona Grande (12 Hab.)',
@@ -613,21 +652,24 @@
                     id: 'G-1', eventId: 'EV-201', lodging: 'Cabaña 01', name: 'Javiera Paredes', doc: '17.222.333-4',
                     phone: '+56 9 9111 2233', email: 'javiera@ejemplo.cl', emergency: 'Pedro Paredes +56988887777',
                     meals: { breakfast: true, lunch: true, dinner: true },
-                    attendance: { breakfast: true, lunch: false, dinner: false },
+                    attendance: { breakfast: true, lunch: false, dinner: false, checked_in: true },
+                    checkedIn: true,
                     diet: 'Vegetariano', dietDetail: 'Sin caldos de carne', notes: 'Novia'
                 },
                 {
                     id: 'G-2', eventId: 'EV-201', lodging: 'Casona 01', name: 'Matías Soto', doc: '18.333.444-5',
                     phone: '+56 9 7777 1111', email: 'matias@ejemplo.cl', emergency: 'Ana Soto +56966665555',
                     meals: { breakfast: true, lunch: true, dinner: false },
-                    attendance: { breakfast: false, lunch: false, dinner: false },
+                    attendance: { breakfast: false, lunch: false, dinner: false, checked_in: false },
+                    checkedIn: false,
                     diet: 'Alergia', dietDetail: 'Alergia severa a frutos secos', notes: ''
                 },
                 {
                     id: 'G-3', eventId: 'EV-202', lodging: 'Casona 02', name: 'Andrea Morales', doc: '16.444.555-6',
                     phone: '+56 9 8222 3344', email: 'andrea@ejemplo.cl', emergency: 'Luis Morales +56955554444',
                     meals: { breakfast: true, lunch: true, dinner: true },
-                    attendance: { breakfast: true, lunch: true, dinner: false },
+                    attendance: { breakfast: true, lunch: true, dinner: false, checked_in: false },
+                    checkedIn: false,
                     diet: 'Sin Gluten', dietDetail: 'Celíaca', notes: ''
                 }
             ];
@@ -733,7 +775,7 @@
             diet: g.diet || 'Estándar',
             diet_detail: g.dietDetail || '',
             meals: g.meals || { breakfast: true, lunch: true, dinner: true },
-            attendance: g.attendance || { breakfast: false, lunch: false, dinner: false },
+            attendance: { ...(g.attendance || { breakfast: false, lunch: false, dinner: false }), checked_in: !!g.checkedIn },
             notes: g.notes || ''
         });
 
@@ -750,6 +792,7 @@
             dietDetail: g.diet_detail || '',
             meals: g.meals || { breakfast: true, lunch: true, dinner: true },
             attendance: g.attendance || { breakfast: false, lunch: false, dinner: false },
+            checkedIn: !!(g.attendance && g.attendance.checked_in),
             notes: g.notes || ''
         });
 
@@ -881,43 +924,147 @@
         };
 
         const renderEvents = () => {
-            document.getElementById('events-grid').innerHTML = appData.events.map(ev => {
-                const evGuests = appData.guests.filter(g => g.eventId === ev.id);
-                const alerts = evGuests.filter(g => g.diet !== 'Estándar').length;
+            const grid = document.getElementById('events-grid');
+            if (!grid) return;
+            grid.innerHTML = appData.events.length ? appData.events.map(ev => {
                 const safeId = escapeHtml(ev.id);
+                const count = appData.guests.filter(g => g.eventId === ev.id).length;
                 return `
-                    <div onclick="openEventGuestsModal('${safeId}')" class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm hover:border-emerald-500 transition cursor-pointer flex flex-col justify-between gap-3">
-                        <div>
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700">${escapeHtml(ev.type)}</span>
-                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">${escapeHtml(ev.status)}</span>
+                    <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex flex-col justify-between gap-3">
+                        <div class="space-y-1.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <h4 class="font-bold text-stone-900 text-sm">${escapeHtml(ev.name)}</h4>
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 shrink-0">${escapeHtml(ev.status)}</span>
                             </div>
-                            <h4 class="font-bold text-stone-900 text-base mt-2">${escapeHtml(ev.name)}</h4>
-                            <p class="text-xs text-stone-500 mt-1">${escapeHtml(formatEventRange(ev))} • ${Number(ev.guests) || 0} asistentes</p>
-                            <p class="text-xs text-stone-600 mt-1">Cliente: ${escapeHtml(ev.client)} (${escapeHtml(ev.phone)})</p>
+                            <p class="text-xs text-stone-500">${escapeHtml(formatEventRange(ev))} • ${escapeHtml(ev.type)}</p>
+                            <p class="text-xs text-stone-600">Cliente: <span class="font-semibold">${escapeHtml(ev.client)}</span> (${escapeHtml(ev.phone)})</p>
+                            <p class="text-xs text-stone-600">Asistentes: <span class="font-semibold">${Number(ev.guests) || 0}</span> • Ligados: <span class="font-semibold">${count}</span> • Valor: <span class="font-semibold">${formatCLP(ev.price)}</span></p>
+                            ${ev.notes ? `<p class="text-xs text-stone-500 italic">${escapeHtml(ev.notes)}</p>` : ''}
                         </div>
-                        <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-xs">
-                            <span class="font-semibold text-emerald-700">${evGuests.length} huéspedes ${alerts ? `• ${alerts} dietas` : ''}</span>
-                            <div class="flex gap-2" onclick="event.stopPropagation()">
-                                <button onclick="openEventGuestsModal('${safeId}')" class="px-2.5 py-1 rounded-lg bg-stone-900 text-white font-semibold">Ver huéspedes</button>
-                                <button onclick="openEventModal('${safeId}')" class="px-2.5 py-1 rounded-lg border border-stone-200 text-stone-700">Editar</button>
-                                <button onclick="deleteEvent('${safeId}')" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold">Eliminar</button>
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-stone-100">
+                            <button onclick="openEventGuestsModal('${safeId}')" class="text-xs font-semibold text-emerald-700 hover:underline">Ver huéspedes</button>
+                            <div class="flex items-center gap-2">
+                                <button onclick="openEventModal('${safeId}')" class="text-xs font-semibold text-stone-700 hover:text-stone-900">Editar</button>
+                                <button onclick="deleteEvent('${safeId}')" class="text-xs font-semibold text-rose-600 hover:underline">Eliminar</button>
                             </div>
                         </div>
-                    </div>`;
-            }).join('');
+                    </div>
+                `;
+            }).join('') : `<div class="col-span-full bg-white rounded-2xl border border-stone-200 p-8 text-center text-xs text-stone-400">No hay eventos registrados.</div>`;
+        };
+
+        const renderReception = () => {
+            const q = (document.getElementById('search-reception')?.value || '').toLowerCase();
+            const statusFilter = document.getElementById('filter-reception-status')?.value || 'Todos';
+
+            const total = appData.guests.length;
+            const arrived = appData.guests.filter(g => !!g.checkedIn).length;
+            const pending = total - arrived;
+
+            const pendingEl = document.getElementById('reception-pending-count');
+            const arrivedEl = document.getElementById('reception-arrived-count');
+            const totalEl = document.getElementById('reception-total-count');
+            if (pendingEl) pendingEl.textContent = pending;
+            if (arrivedEl) arrivedEl.textContent = arrived;
+            if (totalEl) totalEl.textContent = total;
+
+            const filtered = appData.guests.filter(g => {
+                const evName = g.eventId ? getEventName(g.eventId) : 'Particular';
+                const matchQ = !q ||
+                    g.name.toLowerCase().includes(q) ||
+                    g.doc.toLowerCase().includes(q) ||
+                    g.lodging.toLowerCase().includes(q) ||
+                    evName.toLowerCase().includes(q);
+                const matchStatus = statusFilter === 'Todos' ||
+                    (statusFilter === 'Llegó' ? !!g.checkedIn : !g.checkedIn);
+                return matchQ && matchStatus;
+            });
+
+            const listEl = document.getElementById('reception-list');
+            if (!listEl) return;
+
+            listEl.innerHTML = filtered.length ? filtered.map(g => {
+                const safeId = escapeHtml(g.id);
+                const isArrived = !!g.checkedIn;
+                const lodgingInfo = getLodgingDetails(g.lodging);
+                const evLabel = g.eventId ? getEventName(g.eventId) : 'Particular / Sin evento';
+
+                return `
+                    <div class="bg-white rounded-2xl border ${isArrived ? 'border-emerald-300 bg-emerald-50/30' : 'border-stone-200'} p-4 shadow-sm flex flex-col justify-between gap-3">
+                        <div class="space-y-1.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h4 class="font-bold text-stone-900 text-sm">${escapeHtml(g.name)}</h4>
+                                    <p class="text-xs text-stone-500">${escapeHtml(g.doc)} • ${escapeHtml(g.phone)}</p>
+                                </div>
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isArrived ? 'bg-emerald-700 text-white' : 'bg-amber-100 text-amber-800'}">
+                                    ${isArrived ? 'Ya llegó' : 'Por llegar'}
+                                </span>
+                            </div>
+
+                            <div class="rounded-xl bg-stone-900 text-white p-3 space-y-1">
+                                <p class="text-[10px] uppercase tracking-wide text-stone-400 font-semibold">Asignación para traslado</p>
+                                <p class="text-sm font-bold text-emerald-300">${escapeHtml(g.lodging || 'Sin asignar')}</p>
+                                <p class="text-xs text-stone-200">${escapeHtml(lodgingInfo)}</p>
+                            </div>
+
+                            <p class="text-xs text-stone-600">Evento: <span class="font-semibold">${escapeHtml(evLabel)}</span></p>
+                            ${g.diet && g.diet !== 'Estándar' ? `<p class="text-xs font-semibold text-rose-700">Dieta/Alergia: ${escapeHtml(g.diet)} ${g.dietDetail ? `(${escapeHtml(g.dietDetail)})` : ''}</p>` : ''}
+                        </div>
+
+                        <div class="flex items-center gap-2 pt-2 border-t border-stone-100">
+                            <button onclick="toggleGuestArrival('${safeId}')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold transition ${isArrived ? 'bg-stone-200 text-stone-800 hover:bg-stone-300' : 'bg-emerald-700 text-white hover:bg-emerald-800'}">
+                                ${isArrived ? 'Marcar pendiente' : '✓ Ya llegó (Check-in)'}
+                            </button>
+                            <button onclick="openGuestModal('${safeId}')" class="py-2 px-3 rounded-xl text-xs font-semibold border border-stone-200 text-stone-700 hover:bg-stone-50">
+                                Editar
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('') : `<div class="col-span-full bg-white rounded-2xl border border-stone-200 p-8 text-center text-xs text-stone-400">No hay huéspedes que coincidan con el filtro.</div>`;
+        };
+
+        const getLodgingDetails = (lodging) => {
+            if (!lodging) return 'Sin habitación registrada';
+            const cab = appData.cabanas.find(c => c.name === lodging);
+            if (cab) {
+                return `Cabaña privada (2 pers., baño privado) • Estado: ${cab.status}`;
+            }
+            const baseRoomName = lodging.split(' · ')[0];
+            const room = appData.casona.find(r => r.name === baseRoomName);
+            if (room) {
+                const occBeds = (room.beds || []).filter(Boolean).length;
+                return `Casona compartida (4 camas, ${occBeds}/4 ocupadas) • Estado: ${room.status}`;
+            }
+            return 'Alojamiento registrado';
+        };
+
+        const toggleGuestArrival = (guestId) => {
+            const g = appData.guests.find(x => x.id === guestId);
+            if (!g) return;
+            g.checkedIn = !g.checkedIn;
+            g.attendance = { ...(g.attendance || { breakfast: false, lunch: false, dinner: false }), checked_in: g.checkedIn };
+            saveData();
+            syncToSupabase('guests', [mapGuestToDb(g)]);
+            renderAll();
+            showToast(g.checkedIn ? `${g.name} marcado como Ya llegó (${g.lodging}).` : `${g.name} vuelto a Por llegar.`, 'success');
         };
 
         const renderGuests = () => {
             const q = (document.getElementById('search-guests')?.value || '').toLowerCase();
-            const evFilter = document.getElementById('filter-guest-event')?.value || 'Todos';
+            const eventFilter = document.getElementById('filter-guest-event')?.value || 'Todos';
             const dietFilter = document.getElementById('filter-guest-diet')?.value || 'Todas';
 
             const filtered = appData.guests.filter(g => {
-                const matchQ = !q || g.name.toLowerCase().includes(q) || g.doc.toLowerCase().includes(q) || g.lodging.toLowerCase().includes(q);
-                const matchEv = evFilter === 'Todos' || (evFilter === '__NONE__' ? !g.eventId : g.eventId === evFilter);
+                const matchQ = !q ||
+                    g.name.toLowerCase().includes(q) ||
+                    g.doc.toLowerCase().includes(q) ||
+                    g.lodging.toLowerCase().includes(q);
+                const matchEvent = eventFilter === 'Todos' ||
+                    (eventFilter === '__NONE__' ? !g.eventId : g.eventId === eventFilter);
                 const matchDiet = dietFilter === 'Todas' || g.diet === dietFilter;
-                return matchQ && matchEv && matchDiet;
+                return matchQ && matchEvent && matchDiet;
             });
 
             document.getElementById('kitchen-breakfast').textContent = filtered.filter(g => g.meals?.breakfast).length;
@@ -1203,6 +1350,7 @@
         const handleSaveGuest = (e) => {
             e.preventDefault();
             const id = document.getElementById('g-id').value;
+            const existing = id ? appData.guests.find(x => x.id === id) : null;
             const payload = {
                 id: id || 'G-' + Date.now(),
                 eventId: document.getElementById('g-event').value,
@@ -1221,8 +1369,10 @@
                 attendance: {
                     breakfast: document.getElementById('g-att-b').checked,
                     lunch: document.getElementById('g-att-l').checked,
-                    dinner: document.getElementById('g-att-d').checked
+                    dinner: document.getElementById('g-att-d').checked,
+                    checked_in: !!existing?.checkedIn
                 },
+                checkedIn: !!existing?.checkedIn,
                 dietDetail: document.getElementById('g-diet-detail').value.trim(),
                 notes: document.getElementById('g-notes').value.trim()
             };
@@ -1300,6 +1450,7 @@
         const renderAll = () => {
             populateEventSelects();
             renderDashboard();
+            renderReception();
             renderEvents();
             renderGuests();
             renderCasona();
