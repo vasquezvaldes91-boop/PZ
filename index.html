@@ -96,35 +96,36 @@
 
             <!-- DASHBOARD -->
             <section id="view-dashboard" class="view-section space-y-6">
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                    <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
-                        <span class="text-xs font-medium text-stone-500">Camas Casona (48)</span>
-                        <div class="flex items-baseline justify-between mt-2">
-                            <span id="kpi-casona-beds" class="text-2xl font-bold text-stone-900">0/48</span>
-                            <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">12 hab.</span>
+                <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 id="calendar-month-title" class="font-bold text-stone-900 text-lg capitalize">Calendario de Eventos</h3>
+                            <p class="text-xs text-stone-500">Días marcados con eventos activos o programados en el mes. Toca un evento para ver sus huéspedes.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeCalendarMonth(-1)" class="px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">
+                                ← Anterior
+                            </button>
+                            <button onclick="goToCurrentCalendarMonth()" class="px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">
+                                Hoy
+                            </button>
+                            <button onclick="changeCalendarMonth(1)" class="px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">
+                                Siguiente →
+                            </button>
                         </div>
                     </div>
-                    <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
-                        <span class="text-xs font-medium text-stone-500">Cabañas (20)</span>
-                        <div class="flex items-baseline justify-between mt-2">
-                            <span id="kpi-cabanas-occ" class="text-2xl font-bold text-stone-900">0/20</span>
-                            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Baño priv.</span>
-                        </div>
+
+                    <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-stone-500 uppercase tracking-wide">
+                        <div>Lun</div>
+                        <div>Mar</div>
+                        <div>Mié</div>
+                        <div>Jue</div>
+                        <div>Vie</div>
+                        <div>Sáb</div>
+                        <div>Dom</div>
                     </div>
-                    <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
-                        <span class="text-xs font-medium text-stone-500">Eventos Activos</span>
-                        <div class="flex items-baseline justify-between mt-2">
-                            <span id="kpi-events-active" class="text-2xl font-bold text-stone-900">0</span>
-                            <span class="text-xs font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full">Agenda</span>
-                        </div>
-                    </div>
-                    <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
-                        <span class="text-xs font-medium text-stone-500">Dietas / Alergias</span>
-                        <div class="flex items-baseline justify-between mt-2">
-                            <span id="kpi-diet-alerts" class="text-2xl font-bold text-rose-700">0</span>
-                            <span class="text-xs font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">Cocina</span>
-                        </div>
-                    </div>
+
+                    <div id="calendar-month-grid" class="grid grid-cols-7 gap-1.5"></div>
                 </div>
 
                 <!-- Cocina Hoy -->
@@ -473,21 +474,30 @@
     <div id="toast-container" class="fixed bottom-20 md:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <script>
-        const STORAGE_KEY = 'casona_cabanas_pms_v3';
         const SUPABASE_URL = 'https://ezuswlhbhlvkpuqbbfpk.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_XAUN38pO8N52y21cQIkyYA_6xTdsW5R';
+        const SUPABASE_ANON_KEY = 'TU_SUPABASE_ANON_KEY';
         const supabaseClient = (SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY !== 'TU_SUPABASE_ANON_KEY')
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
             : null;
 
         let appData = { casona: [], cabanas: [], events: [], guests: [] };
         let currentEventGuestsId = null;
+        let calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
         const formatCLP = (n) => new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(n || 0);
         const getTodayStr = (offset = 0) => {
             const d = new Date();
             d.setDate(d.getDate() + offset);
-            return d.toISOString().split('T')[0];
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        };
+        const toDateStr = (year, monthIndex, day) => {
+            const m = String(monthIndex + 1).padStart(2, '0');
+            const d = String(day).padStart(2, '0');
+            return `${year}-${m}-${d}`;
         };
 
         const getInitialData = () => {
@@ -785,15 +795,7 @@
         };
 
         const renderDashboard = () => {
-            const bedsOcc = appData.casona.reduce((acc, r) => acc + r.beds.filter(Boolean).length, 0);
-            const cabOcc = appData.cabanas.filter(c => c.status === 'Ocupada').length;
-            const activeEv = appData.events.filter(e => !['Finalizado', 'Cancelado'].includes(e.status)).length;
-            const alerts = appData.guests.filter(g => g.diet !== 'Estándar').length;
-
-            document.getElementById('kpi-casona-beds').textContent = `${bedsOcc}/48`;
-            document.getElementById('kpi-cabanas-occ').textContent = `${cabOcc}/20`;
-            document.getElementById('kpi-events-active').textContent = activeEv;
-            document.getElementById('kpi-diet-alerts').textContent = alerts;
+            renderCalendarMonth();
 
             const b = appData.guests.filter(g => g.meals?.breakfast).length;
             const l = appData.guests.filter(g => g.meals?.lunch).length;
@@ -814,6 +816,70 @@
                         <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">${escapeHtml(e.status)}</span>
                     </div>`;
             }).join('') : `<div class="p-6 text-center text-xs text-stone-400">No hay eventos activos.</div>`;
+        };
+
+        const changeCalendarMonth = (delta) => {
+            calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + delta, 1);
+            renderCalendarMonth();
+        };
+
+        const goToCurrentCalendarMonth = () => {
+            const now = new Date();
+            calendarCursor = new Date(now.getFullYear(), now.getMonth(), 1);
+            renderCalendarMonth();
+        };
+
+        const renderCalendarMonth = () => {
+            const titleEl = document.getElementById('calendar-month-title');
+            const gridEl = document.getElementById('calendar-month-grid');
+            if (!titleEl || !gridEl) return;
+
+            const year = calendarCursor.getFullYear();
+            const month = calendarCursor.getMonth();
+            titleEl.textContent = calendarCursor.toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
+
+            const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7; // 0 = Lunes
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const todayStr = getTodayStr(0);
+
+            const activeEvents = appData.events.filter(ev => ev.status !== 'Cancelado');
+            const cells = [];
+
+            for (let i = 0; i < firstWeekday; i++) {
+                cells.push(`<div class="min-h-[82px] rounded-xl bg-stone-50/70 border border-stone-100"></div>`);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = toDateStr(year, month, day);
+                const dayEvents = activeEvents.filter(ev => {
+                    const start = ev.startDate || ev.date;
+                    const end = ev.endDate || start;
+                    return start && end && dateStr >= start && dateStr <= end;
+                });
+
+                const isToday = dateStr === todayStr;
+                const hasEvents = dayEvents.length > 0;
+
+                const eventsHtml = dayEvents.map(ev => `
+                    <button type="button" onclick="openEventGuestsModal('${escapeHtml(ev.id)}')" class="w-full text-left truncate text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-700 text-white hover:bg-emerald-800" title="${escapeHtml(ev.name)}">
+                        ${escapeHtml(ev.name)}
+                    </button>
+                `).join('');
+
+                cells.push(`
+                    <div class="min-h-[82px] rounded-xl p-1.5 border flex flex-col gap-1 ${hasEvents ? 'bg-emerald-50/80 border-emerald-300' : 'bg-white border-stone-200'} ${isToday ? 'ring-2 ring-stone-900' : ''}">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold ${isToday ? 'text-stone-900 underline' : (hasEvents ? 'text-emerald-900' : 'text-stone-600')}">${day}</span>
+                            ${hasEvents ? `<span class="w-2 h-2 rounded-full bg-emerald-600"></span>` : ''}
+                        </div>
+                        <div class="space-y-1 overflow-hidden">
+                            ${eventsHtml}
+                        </div>
+                    </div>
+                `);
+            }
+
+            gridEl.innerHTML = cells.join('');
         };
 
         const renderEvents = () => {
