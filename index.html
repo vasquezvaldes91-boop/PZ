@@ -474,8 +474,8 @@
 
     <script>
         const STORAGE_KEY = 'casona_cabanas_pms_v3';
-        const SUPABASE_URL = 'https://ezuswlhbhlvkpuqbbfpk.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_XAUN38pO8N52y21cQIkyYA_6xTdsW5R';
+        const SUPABASE_URL = 'TU_SUPABASE_URL';
+        const SUPABASE_ANON_KEY = 'TU_SUPABASE_ANON_KEY';
         const supabaseClient = (SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY !== 'TU_SUPABASE_ANON_KEY')
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
             : null;
@@ -945,14 +945,6 @@
                 syncToSupabase('cabanas', [c]);
                 renderAll();
             }
-        };
-        const changeCasonaStatus = (id, status) => {
-            const r = appData.casona.find(x => x.id === id);
-            if (r) { r.status = status; saveData(); renderAll(); }
-        };
-        const changeCabanaStatus = (id, status) => {
-            const c = appData.cabanas.find(x => x.id === id);
-            if (c) { c.status = status; saveData(); renderAll(); }
         };
 
         const toggleMealAtt = (guestId, meal) => {
