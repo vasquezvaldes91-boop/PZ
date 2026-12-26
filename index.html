@@ -244,17 +244,9 @@
                         <option value="Maestro">Maestro</option>
                         <option value="Organizador">Organizador</option>
                     </select>
-                    <select id="filter-guest-diet" onchange="renderGuests()" class="px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white">
-                        <option value="Todas">Todas las dietas</option>
-                        <option value="Estándar">Estándar</option>
-                        <option value="Vegetariano">Vegetariano</option>
-                        <option value="Vegano">Vegano</option>
-                        <option value="Celíaco">Celíaco</option>
-                        <option value="Alergia">Alergia alimentaria</option>
-                    </select>
                 </div>
 
-                <!-- Conteo rápido de dietas del evento/filtro actual -->
+                <!-- Conteo rápido de dietas del evento/filtro actual (clic para filtrar) -->
                 <div id="kitchen-diet-summary" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5"></div>
 
                 <!-- Tabla limpia de personas y dietas (sin Casona ni Cabañas) -->
@@ -552,8 +544,8 @@
     <!-- ==================== SCRIPT PRINCIPAL ==================== -->
     <script>
         // Pega aquí tus credenciales de Supabase si deseas sincronizar en tiempo real
-        const SUPABASE_URL = 'TU_SUPABASE_URL';
-        const SUPABASE_ANON_KEY = 'TU_SUPABASE_ANON_KEY';
+        const SUPABASE_URL = 'https://ezuswlhbhlvkpuqbbfpk.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_XAUN38pO8N52y21cQIkyYA_6xTdsW5R';
 
         let supabaseClient = null;
         const STORAGE_KEY = 'casona_cabanas_pms_v3';
@@ -561,7 +553,7 @@
         let calendarCursor = new Date();
         let currentEventGuestsId = null;
         let currentLodging = 'Sin asignar';
-
+        let kitchenDietFilter = 'Todas';
         // Paleta de colores para diferenciar eventos en el calendario
         const EVENT_COLORS = [
             'bg-emerald-100 text-emerald-800 border-emerald-200',
@@ -1292,11 +1284,15 @@
         };
 
         // ==================== RENDER: HUÉSPEDES Y COCINA ====================
+        const setKitchenDietFilter = (diet) => {
+            kitchenDietFilter = (kitchenDietFilter === diet && diet !== 'Todas') ? 'Todas' : diet;
+            renderGuests();
+        };
+
         const renderGuests = () => {
             const query = (document.getElementById('search-guests')?.value || '').toLowerCase();
             const evFilter = document.getElementById('filter-guest-event')?.value || '__TODAY__';
             const roleFilter = document.getElementById('filter-guest-role')?.value || 'Todos';
-            const dietFilter = document.getElementById('filter-guest-diet')?.value || 'Todas';
             const tbody = document.getElementById('guests-table-body');
             if (!tbody) return;
 
@@ -1315,7 +1311,7 @@
                 return true;
             });
 
-            // Renderizar conteo de dietas en Cocina
+            // Renderizar conteo de dietas en Cocina (interactivo)
             const summaryEl = document.getElementById('kitchen-diet-summary');
             if (summaryEl) {
                 const counts = {
@@ -1337,39 +1333,43 @@
                 const totalPeople = eventScopedGuests.length;
                 const tablesNeeded = totalPeople > 0 ? Math.ceil(totalPeople / 6) : 0;
 
+                const cardCls = (key, activeRing) => kitchenDietFilter === key
+                    ? `ring-2 ${activeRing} bg-white rounded-xl border p-3 shadow-sm text-left transition-all cursor-pointer`
+                    : `bg-white rounded-xl border p-3 shadow-sm text-left transition-all cursor-pointer hover:shadow-md`;
+
                 summaryEl.innerHTML = `
-                    <div class="bg-white rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 shadow-sm">
+                    <button type="button" onclick="setKitchenDietFilter('Todas')" class="${cardCls('Todas', 'ring-emerald-600 border-emerald-400')} border-emerald-200 bg-emerald-50/40">
                         <span class="text-[11px] font-medium text-emerald-700 block">Total personas</span>
                         <span class="text-xl font-bold text-emerald-800">${totalPeople}</span>
-                    </div>
+                    </button>
                     <div class="bg-white rounded-xl border border-sky-200 bg-sky-50/40 p-3 shadow-sm">
                         <span class="text-[11px] font-medium text-sky-700 block">Mesas (6 puestos)</span>
                         <span class="text-xl font-bold text-sky-800">${tablesNeeded}</span>
                     </div>
-                    <div class="bg-white rounded-xl border border-stone-200 p-3 shadow-sm">
+                    <button type="button" onclick="setKitchenDietFilter('__SPECIAL__')" class="${cardCls('__SPECIAL__', 'ring-rose-500 border-rose-400')} border-stone-200">
                         <span class="text-[11px] font-medium text-stone-500 block">Dieta especial</span>
                         <span class="text-xl font-bold text-rose-700">${specialTotal}</span>
-                    </div>
-                    <div class="bg-white rounded-xl border border-stone-200 p-3 shadow-sm">
+                    </button>
+                    <button type="button" onclick="setKitchenDietFilter('Estándar')" class="${cardCls('Estándar', 'ring-stone-600 border-stone-400')} border-stone-200">
                         <span class="text-[11px] font-medium text-stone-500 block">Estándar</span>
                         <span class="text-xl font-bold text-stone-800">${counts['Estándar']}</span>
-                    </div>
-                    <div class="bg-white rounded-xl border border-stone-200 p-3 shadow-sm">
+                    </button>
+                    <button type="button" onclick="setKitchenDietFilter('Vegetariano')" class="${cardCls('Vegetariano', 'ring-emerald-600 border-emerald-400')} border-stone-200">
                         <span class="text-[11px] font-medium text-stone-500 block">Vegetariano</span>
                         <span class="text-xl font-bold text-emerald-700">${counts['Vegetariano']}</span>
-                    </div>
-                    <div class="bg-white rounded-xl border border-stone-200 p-3 shadow-sm">
+                    </button>
+                    <button type="button" onclick="setKitchenDietFilter('Vegano')" class="${cardCls('Vegano', 'ring-teal-600 border-teal-400')} border-stone-200">
                         <span class="text-[11px] font-medium text-stone-500 block">Vegano</span>
                         <span class="text-xl font-bold text-teal-700">${counts['Vegano']}</span>
-                    </div>
-                    <div class="bg-white rounded-xl border border-stone-200 p-3 shadow-sm">
+                    </button>
+                    <button type="button" onclick="setKitchenDietFilter('Celíaco')" class="${cardCls('Celíaco', 'ring-amber-600 border-amber-400')} border-stone-200">
                         <span class="text-[11px] font-medium text-stone-500 block">Celíaco</span>
                         <span class="text-xl font-bold text-amber-700">${counts['Celíaco']}</span>
-                    </div>
-                    <div class="bg-white rounded-xl border border-stone-200 p-3 shadow-sm">
+                    </button>
+                    <button type="button" onclick="setKitchenDietFilter('Alergia')" class="${cardCls('Alergia', 'ring-rose-500 border-rose-400')} border-stone-200">
                         <span class="text-[11px] font-medium text-stone-500 block">Alergia</span>
                         <span class="text-xl font-bold text-rose-600">${counts['Alergia']}</span>
-                    </div>
+                    </button>
                 `;
             }
 
@@ -1377,7 +1377,8 @@
                 const gRole = g.role || 'Huésped';
                 const gDiet = g.diet || 'Estándar';
                 if (roleFilter !== 'Todos' && gRole !== roleFilter) return false;
-                if (dietFilter !== 'Todas' && gDiet !== dietFilter) return false;
+                if (kitchenDietFilter === '__SPECIAL__' && gDiet === 'Estándar') return false;
+                if (kitchenDietFilter !== 'Todas' && kitchenDietFilter !== '__SPECIAL__' && gDiet !== kitchenDietFilter) return false;
                 if (!query) return true;
                 return (
                     g.name.toLowerCase().includes(query) ||
