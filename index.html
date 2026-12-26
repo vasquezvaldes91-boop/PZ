@@ -222,9 +222,18 @@
                         <label for="export-event-select" class="text-xs font-semibold text-stone-600">Exportar evento a Excel:</label>
                         <select id="export-event-select" class="px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white flex-1 max-w-sm"></select>
                     </div>
-                    <button type="button" onclick="exportSelectedEvent()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-2">
-                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Exportar Excel
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="filter-event-status" onchange="renderEvents()" class="px-3 py-2 rounded-xl border border-stone-200 text-xs sm:text-sm bg-white font-medium text-stone-700">
+                            <option value="Todos">Todos los estados</option>
+                            <option value="Cotizado">Cotizados</option>
+                            <option value="Confirmado">Confirmados</option>
+                            <option value="Finalizado">Finalizados</option>
+                            <option value="Cancelado">Cancelados</option>
+                        </select>
+                        <button type="button" onclick="exportSelectedEvent()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-2">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Exportar Excel
+                        </button>
+                    </div>
                 </div>
 
                 <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
@@ -277,6 +286,7 @@
                         <p class="text-xs text-stone-500">Filtra por evento para ver quién se queda en cada habitación.</p>
                     </div>
                     <select id="filter-casona-event" onchange="renderCasona()" class="px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white min-w-[220px]">
+                        <option value="__TODAY__">Evento de hoy</option>
                         <option value="Todos">Todos los eventos</option>
                     </select>
                 </div>
@@ -291,6 +301,7 @@
                         <p class="text-xs text-stone-500">Filtra por evento para ver quién se queda en cada cabaña.</p>
                     </div>
                     <select id="filter-cabanas-event" onchange="renderCabanas()" class="px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white min-w-[220px]">
+                        <option value="__TODAY__">Evento de hoy</option>
                         <option value="Todos">Todos los eventos</option>
                     </select>
                 </div>
@@ -439,6 +450,55 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL: DETALLE DEL EVENTO ==================== -->
+    <div id="modal-event-detail" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+            <div class="px-6 py-4 bg-stone-900 text-white flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 id="evd-name" class="font-bold text-base truncate">Detalle del Evento</h3>
+                    <p id="evd-dates" class="text-xs text-stone-400 truncate"></p>
+                </div>
+                <button type="button" onclick="closeModal('modal-event-detail')" class="text-stone-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 max-h-[82vh] overflow-y-auto text-sm">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="evd-type" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border"></span>
+                    <span id="evd-status" class="text-xs font-semibold text-stone-600 bg-stone-100 px-2.5 py-0.5 rounded-full"></span>
+                    <span id="evd-lodging" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full"></span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-stone-50 border border-stone-200 rounded-xl p-4">
+                    <div>
+                        <span class="text-[11px] uppercase font-bold text-stone-400 block">Cliente / Organización</span>
+                        <span id="evd-client" class="font-semibold text-stone-900"></span>
+                    </div>
+                    <div>
+                        <span class="text-[11px] uppercase font-bold text-stone-400 block">Teléfono</span>
+                        <span id="evd-phone" class="font-semibold text-stone-900"></span>
+                    </div>
+                    <div>
+                        <span class="text-[11px] uppercase font-bold text-stone-400 block">Personas estimadas / Inscritos</span>
+                        <span id="evd-guests" class="font-semibold text-stone-900"></span>
+                    </div>
+                    <div>
+                        <span class="text-[11px] uppercase font-bold text-stone-400 block">Valor total</span>
+                        <span id="evd-price" class="font-semibold text-emerald-700"></span>
+                    </div>
+                </div>
+                <div>
+                    <span class="text-[11px] uppercase font-bold text-stone-400 block mb-1">Notas</span>
+                    <p id="evd-notes" class="text-stone-700 bg-stone-50 border border-stone-100 rounded-xl p-3"></p>
+                </div>
+                <div class="flex flex-wrap justify-end gap-2 pt-2">
+                    <button type="button" id="evd-guests-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-white">Ver Personas</button>
+                    <button type="button" id="evd-edit-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-800">Editar Evento</button>
+                    <button type="button" onclick="closeModal('modal-event-detail')" class="px-4 py-2 rounded-xl text-xs font-medium text-stone-600 hover:bg-stone-100">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== MODAL: AGREGAR / EDITAR PERSONA ==================== -->
     <div id="modal-guest" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
@@ -545,7 +605,7 @@
         // Pega aquí tus credenciales de Supabase si deseas sincronizar en tiempo real
         const SUPABASE_URL = 'https://ezuswlhbhlvkpuqbbfpk.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_XAUN38pO8N52y21cQIkyYA_6xTdsW5R';
-        
+
         let supabaseClient = null;
         let realtimeChannel = null;
         let realtimeReloadTimer = null;
@@ -998,16 +1058,16 @@
 
             const filterCasEv = document.getElementById('filter-casona-event');
             if (filterCasEv) {
-                const prev = filterCasEv.value || 'Todos';
-                filterCasEv.innerHTML = `<option value="Todos">Todos los eventos</option><option value="__NONE__">Sin evento / Particular</option>${eventOpts}`;
-                filterCasEv.value = prev;
+                const prev = filterCasEv.value || '__TODAY__';
+                filterCasEv.innerHTML = `<option value="__TODAY__">Evento de hoy</option><option value="Todos">Todos los eventos</option><option value="__NONE__">Sin evento / Particular</option>${eventOpts}`;
+                filterCasEv.value = Array.from(filterCasEv.options).some(o => o.value === prev) ? prev : '__TODAY__';
             }
 
             const filterCabEv = document.getElementById('filter-cabanas-event');
             if (filterCabEv) {
-                const prev = filterCabEv.value || 'Todos';
-                filterCabEv.innerHTML = `<option value="Todos">Todos los eventos</option><option value="__NONE__">Sin evento / Particular</option>${eventOpts}`;
-                filterCabEv.value = prev;
+                const prev = filterCabEv.value || '__TODAY__';
+                filterCabEv.innerHTML = `<option value="__TODAY__">Evento de hoy</option><option value="Todos">Todos los eventos</option><option value="__NONE__">Sin evento / Particular</option>${eventOpts}`;
+                filterCabEv.value = Array.from(filterCabEv.options).some(o => o.value === prev) ? prev : '__TODAY__';
             }
 
             const gEvent = document.getElementById('g-event');
@@ -1266,35 +1326,82 @@
         };
 
         // ==================== RENDER: EVENTOS ====================
+        const getEventStatusBadge = (status) => {
+            const st = status || 'Sin estado';
+            const styles = {
+                'Cotizado': 'bg-amber-100 text-amber-800 border-amber-200',
+                'Confirmado': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                'Finalizado': 'bg-sky-100 text-sky-800 border-sky-200',
+                'Cancelado': 'bg-rose-100 text-rose-800 border-rose-200'
+            };
+            const cls = styles[st] || 'bg-stone-100 text-stone-600 border-stone-200';
+            return `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${cls}">${escapeHtml(st)}</span>`;
+        };
+
+        const getEventActionButtonClass = (status) => {
+            const styles = {
+                'Cotizado': 'bg-amber-500 hover:bg-amber-600 text-white',
+                'Confirmado': 'bg-emerald-700 hover:bg-emerald-800 text-white',
+                'Finalizado': 'bg-sky-600 hover:bg-sky-700 text-white',
+                'Cancelado': 'bg-rose-600 hover:bg-rose-700 text-white'
+            };
+            return styles[status] || 'bg-stone-700 hover:bg-stone-800 text-white';
+        };
+
         const renderEvents = () => {
             const grid = document.getElementById('events-grid');
             if (!grid) return;
 
-            if (appData.events.length === 0) {
-                grid.innerHTML = `<div class="md:col-span-2 xl:col-span-3 bg-white rounded-2xl border border-stone-200 p-8 text-center text-sm text-stone-500">Aún no hay eventos registrados.</div>`;
+            const statusFilter = document.getElementById('filter-event-status')?.value || 'Todos';
+            const eventsByStatus = statusFilter === 'Todos'
+                ? appData.events
+                : appData.events.filter(ev => (ev.status || '') === statusFilter);
+
+            if (eventsByStatus.length === 0) {
+                const msg = statusFilter === 'Todos'
+                    ? 'Aún no hay eventos registrados.'
+                    : `No hay eventos en estado "${statusFilter}".`;
+                grid.innerHTML = `<div class="md:col-span-2 xl:col-span-3 bg-white rounded-2xl border border-stone-200 p-8 text-center text-sm text-stone-500">${escapeHtml(msg)}</div>`;
                 return;
             }
 
-            grid.innerHTML = appData.events.map(ev => {
+            const today = getTodayStr(0);
+            const sortedEvents = [...eventsByStatus].sort((a, b) => {
+                const aStart = a.startDate || '';
+                const aEnd = a.endDate || aStart;
+                const bStart = b.startDate || '';
+                const bEnd = b.endDate || bStart;
+
+                const aActive = aStart <= today && today <= aEnd;
+                const bActive = bStart <= today && today <= bEnd;
+                if (aActive !== bActive) return aActive ? -1 : 1;
+
+                const aUpcoming = aStart > today;
+                const bUpcoming = bStart > today;
+                if (aUpcoming !== bUpcoming) return aUpcoming ? -1 : 1;
+
+                if (aUpcoming && bUpcoming) {
+                    return aStart.localeCompare(bStart) || aEnd.localeCompare(bEnd);
+                }
+                return bEnd.localeCompare(aEnd) || bStart.localeCompare(aStart);
+            });
+
+            grid.innerHTML = sortedEvents.map(ev => {
                 const count = appData.guests.filter(g => g.eventId === ev.id).length;
                 return `
-                    <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+                    <div onclick="openEventDetailModal('${escapeHtml(ev.id)}')" class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm flex flex-col justify-between gap-4 cursor-pointer hover:shadow-md hover:border-emerald-300 transition-all" title="Clic para ver información del evento">
                         <div>
                             <div class="flex items-start justify-between gap-2">
                                 <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${getEventColor(ev.id)}">${escapeHtml(ev.type)}</span>
-                                <span class="text-[11px] font-semibold text-stone-500">${escapeHtml(ev.status)}</span>
+                                ${getEventStatusBadge(ev.status)}
                             </div>
                             <h4 class="font-bold text-base text-stone-900 mt-2">${escapeHtml(ev.name)}</h4>
                             <p class="text-xs text-stone-500 mt-0.5">${escapeHtml(ev.client)} • ${escapeHtml(ev.phone)}</p>
                             <p class="text-xs font-semibold text-emerald-700 mt-2">${escapeHtml(formatEventRange(ev))}</p>
                             <p class="text-xs text-stone-500 mt-1">${count} inscritos • ${formatCLP(ev.price)}</p>
                         </div>
-                        <div class="flex flex-wrap gap-2 pt-3 border-t border-stone-100">
-                            <button onclick="openEventGuestsModal('${escapeHtml(ev.id)}')" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold py-2 rounded-xl">Ver Personas</button>
-                            <button onclick="openEventModal('${escapeHtml(ev.id)}')" class="px-3 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold py-2 rounded-xl">Editar</button>
-                            <button onclick="deleteEvent('${escapeHtml(ev.id)}')" class="px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold py-2 rounded-xl" title="Eliminar evento">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            </button>
+                        <div onclick="event.stopPropagation()" class="flex flex-wrap gap-2 pt-3 border-t border-stone-100">
+                            <button onclick="openEventGuestsModal('${escapeHtml(ev.id)}')" class="flex-1 ${getEventActionButtonClass(ev.status)} text-xs font-semibold py-2 rounded-xl transition-colors">Ver Personas</button>
                         </div>
                     </div>
                 `;
@@ -1517,9 +1624,22 @@
         };
 
         // ==================== RENDER: CASONA Y CABAÑAS ====================
-        const getLodgingGuests = (lodgingName, eventFilter = 'Todos') => {
+        const getTodayActiveEventIds = () => {
+            const today = getTodayStr(0);
+            return new Set(
+                appData.events
+                    .filter(ev => ev.status !== 'Cancelado' && today >= ev.startDate && today <= (ev.endDate || ev.startDate))
+                    .map(ev => ev.id)
+            );
+        };
+
+        const getLodgingGuests = (lodgingName, eventFilter = '__TODAY__', activeTodayEventIds = null) => {
             return appData.guests.filter(g => {
                 if (g.lodging !== lodgingName) return false;
+                if (eventFilter === '__TODAY__') {
+                    const todayIds = activeTodayEventIds || getTodayActiveEventIds();
+                    return !!(g.eventId && todayIds.has(g.eventId));
+                }
                 if (eventFilter === '__NONE__') return !g.eventId;
                 if (eventFilter !== 'Todos') return g.eventId === eventFilter;
                 return true;
@@ -1551,10 +1671,11 @@
         const renderCasona = () => {
             const grid = document.getElementById('casona-grid');
             if (!grid) return;
-            const evFilter = document.getElementById('filter-casona-event')?.value || 'Todos';
+            const evFilter = document.getElementById('filter-casona-event')?.value || '__TODAY__';
+            const activeTodayEventIds = evFilter === '__TODAY__' ? getTodayActiveEventIds() : null;
 
             grid.innerHTML = appData.casona.map(r => {
-                const occupants = getLodgingGuests(r.name, evFilter);
+                const occupants = getLodgingGuests(r.name, evFilter, activeTodayEventIds);
                 const occupiedCount = occupants.length;
 
                 return `
@@ -1628,7 +1749,8 @@
         const renderCabanas = () => {
             const grid = document.getElementById('cabanas-grid');
             if (!grid) return;
-            const evFilter = document.getElementById('filter-cabanas-event')?.value || 'Todos';
+            const evFilter = document.getElementById('filter-cabanas-event')?.value || '__TODAY__';
+            const activeTodayEventIds = evFilter === '__TODAY__' ? getTodayActiveEventIds() : null;
             const badge = {
                 Disponible: 'bg-emerald-100 text-emerald-800',
                 Limpieza: 'bg-amber-100 text-amber-800',
@@ -1636,7 +1758,7 @@
             };
 
             grid.innerHTML = appData.cabanas.map(c => {
-                const occupants = getLodgingGuests(c.name, evFilter);
+                const occupants = getLodgingGuests(c.name, evFilter, activeTodayEventIds);
                 const beds = [0, 1].map(idx => occupants[idx] || null);
                 const statusLabel = c.status === 'Disponible' ? 'Libre' : c.status;
 
@@ -1678,6 +1800,47 @@
         };
 
         // ==================== CRUD EVENTOS ====================
+        const openEventDetailModal = (id) => {
+            const ev = appData.events.find(e => e.id === id);
+            if (!ev) return;
+            const count = appData.guests.filter(g => g.eventId === id).length;
+
+            document.getElementById('evd-name').textContent = ev.name;
+            document.getElementById('evd-dates').textContent = formatEventRange(ev);
+
+            const typeEl = document.getElementById('evd-type');
+            typeEl.textContent = ev.type || 'Evento';
+            typeEl.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${getEventColor(ev.id)}`;
+
+            const statusEl = document.getElementById('evd-status');
+            statusEl.textContent = ev.status || 'Sin estado';
+            const detailStatusClasses = {
+                'Cotizado': 'text-xs font-bold text-amber-800 bg-amber-100 border border-amber-200 px-2.5 py-0.5 rounded-full',
+                'Confirmado': 'text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-200 px-2.5 py-0.5 rounded-full',
+                'Finalizado': 'text-xs font-bold text-sky-800 bg-sky-100 border border-sky-200 px-2.5 py-0.5 rounded-full',
+                'Cancelado': 'text-xs font-bold text-rose-800 bg-rose-100 border border-rose-200 px-2.5 py-0.5 rounded-full'
+            };
+            statusEl.className = detailStatusClasses[ev.status] || 'text-xs font-semibold text-stone-600 bg-stone-100 px-2.5 py-0.5 rounded-full';
+            document.getElementById('evd-lodging').textContent = ev.includesLodging ? 'Incluye alojamiento' : 'Sin alojamiento';
+            document.getElementById('evd-client').textContent = ev.client || '-';
+            document.getElementById('evd-phone').textContent = ev.phone || '-';
+            document.getElementById('evd-guests').textContent = `${ev.guests || 0} estimadas / ${count} inscritos`;
+            document.getElementById('evd-price').textContent = formatCLP(ev.price);
+            document.getElementById('evd-notes').textContent = ev.notes ? ev.notes : 'Sin notas registradas.';
+            document.getElementById('evd-guests-btn').className = `px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${getEventActionButtonClass(ev.status)}`;
+            document.getElementById('evd-guests-btn').onclick = () => {
+                closeModal('modal-event-detail');
+                openEventGuestsModal(ev.id);
+            };
+            document.getElementById('evd-edit-btn').onclick = () => {
+                closeModal('modal-event-detail');
+                openEventModal(ev.id);
+            };
+
+            document.getElementById('modal-event-detail').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        };
+
         const openEventModal = (id = null) => {
             document.getElementById('form-event').reset();
             document.getElementById('ev-id').value = id || '';
