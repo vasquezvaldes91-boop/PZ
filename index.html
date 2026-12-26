@@ -1608,7 +1608,7 @@
                             <p class="font-semibold text-stone-900">${escapeHtml(g.name)}</p>
                             ${getRoleBadge(g.role)}
                         </div>
-                        <p class="text-xs text-stone-500">${escapeHtml(g.doc)} • ${escapeHtml(g.phone)}</p>
+                        <p class="text-xs text-stone-500">${escapeHtml(g.lodging || 'Sin asignar')}</p>
                     </td>
                     <td class="px-4 py-3 text-xs">
                         <p class="font-semibold text-stone-800">${escapeHtml(getEventName(g.eventId))}</p>
@@ -1992,9 +1992,31 @@
                     } else if (kitchenOnly) {
                         setGuestPersonalFieldsDisabled(true);
                     }
+                    // Ocultar campos no relevantes en modo Cocina (solo nombre, alojamiento y alimentación)
+                    const hiddenInKitchenIds = ['g-doc', 'g-phone', 'g-event', 'g-role', 'g-email', 'g-emergency'];
+                    hiddenInKitchenIds.forEach(fid => {
+                        const fieldEl = document.getElementById(fid);
+                        if (fieldEl && fieldEl.parentElement) {
+                            fieldEl.parentElement.classList.toggle('hidden', !!kitchenOnly);
+                        }
+                    });
+                    // Mantener nombre y alojamiento visibles pero solo lectura en modo Cocina
+                    const nameEl = document.getElementById('g-name');
+                    const lodgingEl = document.getElementById('g-lodging');
+                    if (kitchenOnly) {
+                        if (nameEl) nameEl.disabled = true;
+                        if (lodgingEl) lodgingEl.disabled = true;
+                    }
                 }
             } else {
                 document.getElementById('g-modal-title').textContent = 'Agregar Persona';
+                // Asegurar que todos los campos sean visibles al agregar una persona nueva
+                ['g-doc', 'g-phone', 'g-event', 'g-role', 'g-email', 'g-emergency'].forEach(fid => {
+                    const fieldEl = document.getElementById(fid);
+                    if (fieldEl && fieldEl.parentElement) {
+                        fieldEl.parentElement.classList.remove('hidden');
+                    }
+                });
                 if (presetEventId) {
                     document.getElementById('g-event').value = presetEventId;
                     handleGuestEventChange('Sin asignar');
