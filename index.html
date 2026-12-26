@@ -904,6 +904,24 @@
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             const todayStr = getTodayStr(0);
 
+            const eventColors = [
+                'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border-emerald-200',
+                'bg-sky-100 text-sky-800 hover:bg-sky-200 border-sky-200',
+                'bg-violet-100 text-violet-800 hover:bg-violet-200 border-violet-200',
+                'bg-amber-100 text-amber-800 hover:bg-amber-200 border-amber-200',
+                'bg-rose-100 text-rose-800 hover:bg-rose-200 border-rose-200',
+                'bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200',
+                'bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200',
+                'bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200',
+                'bg-fuchsia-100 text-fuchsia-800 hover:bg-fuchsia-200 border-fuchsia-200',
+                'bg-cyan-100 text-cyan-800 hover:bg-cyan-200 border-cyan-200'
+            ];
+
+            const getEventColorClass = (eventId) => {
+                const idx = appData.events.findIndex(e => e.id === eventId);
+                return eventColors[(idx >= 0 ? idx : 0) % eventColors.length];
+            };
+
             const cells = [];
             for (let i = 0; i < startOffset; i++) {
                 cells.push('<div class="min-h-[76px] sm:min-h-[96px] rounded-xl bg-stone-50/70"></div>');
@@ -915,7 +933,7 @@
                 const dayEvents = appData.events.filter(ev => eventIncludesDate(ev, dateStr));
 
                 const eventBadges = dayEvents.map(ev => `
-                    <button type="button" onclick="openEventGuestsModal('${escapeHtml(ev.id)}')" class="w-full text-left text-[10px] sm:text-xs font-semibold px-1.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-200 truncate transition-colors">
+                    <button type="button" onclick="openEventGuestsModal('${escapeHtml(ev.id)}')" class="w-full text-left text-[10px] sm:text-xs font-semibold px-1.5 py-1 rounded-lg border ${getEventColorClass(ev.id)} truncate transition-colors">
                         ${escapeHtml(ev.name)}
                     </button>
                 `).join('');
