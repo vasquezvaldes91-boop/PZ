@@ -235,6 +235,7 @@
                 <div class="flex flex-wrap gap-2">
                     <input type="text" id="search-guests" oninput="renderGuests()" placeholder="Buscar nombre, RUT, rol o dieta..." class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white">
                     <select id="filter-guest-event" onchange="renderGuests()" class="px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white">
+                        <option value="__TODAY__">Evento de hoy</option>
                         <option value="Todos">Todos los eventos</option>
                     </select>
                     <select id="filter-guest-role" onchange="renderGuests()" class="px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white">
@@ -243,21 +244,34 @@
                         <option value="Maestro">Maestro</option>
                         <option value="Organizador">Organizador</option>
                     </select>
+                    <select id="filter-guest-diet" onchange="renderGuests()" class="px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white">
+                        <option value="Todas">Todas las dietas</option>
+                        <option value="Estándar">Estándar</option>
+                        <option value="Vegetariano">Vegetariano</option>
+                        <option value="Vegano">Vegano</option>
+                        <option value="Celíaco">Celíaco</option>
+                        <option value="Alergia">Alergia alimentaria</option>
+                    </select>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-stone-50 text-stone-500 text-xs uppercase border-b border-stone-200">
-                                <th class="px-4 py-3 font-semibold">Persona</th>
-                                <th class="px-4 py-3 font-semibold">Evento / Alojamiento</th>
-                                <th class="px-4 py-3 font-semibold">Dieta</th>
-                                <th class="px-4 py-3 font-semibold text-center">Comidas</th>
-                                <th class="px-4 py-3 font-semibold text-right">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody id="guests-table-body" class="divide-y divide-stone-100 text-sm"></tbody>
-                    </table>
+                <!-- Tabla limpia de personas y dietas (sin Casona ni Cabañas) -->
+                <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-stone-50 text-stone-500 text-xs uppercase tracking-wider border-b border-stone-200">
+                                    <th class="px-4 py-3 font-semibold">Persona / Rol</th>
+                                    <th class="px-4 py-3 font-semibold">Evento</th>
+                                    <th class="px-4 py-3 font-semibold">Dieta / Alergia</th>
+                                    <th class="px-4 py-3 font-semibold text-center">Comidas (D/A/C)</th>
+                                    <th class="px-4 py-3 font-semibold text-right">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="guests-table-body" class="divide-y divide-stone-100 text-sm">
+                                <!-- Renderizado dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
 
@@ -265,8 +279,8 @@
             <section id="view-casona" class="view-section hidden space-y-5">
                 <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h3 class="text-sm font-bold text-stone-900">Habitaciones de Casona (4 camas por habitación)</h3>
-                        <p class="text-xs text-stone-500">Filtra por evento para ver quién se queda en cada pieza.</p>
+                        <h3 class="text-sm font-bold text-stone-900">Casona (4 camas por habitación)</h3>
+                        <p class="text-xs text-stone-500">Filtra por evento para ver quién se queda en cada habitación.</p>
                     </div>
                     <select id="filter-casona-event" onchange="renderCasona()" class="px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white min-w-[220px]">
                         <option value="Todos">Todos los eventos</option>
@@ -807,14 +821,24 @@
                 supabaseClient.from('events').select('*').order('start_date'),
                 supabaseClient.from('guests').select('*').order('name')
             ]);
-            if (!rCas.error && rCas.data?.length) {
+
+            const firstError = rCas.error || rCab.error || rEv.error || rGu.error;
+            if (firstError) {
+                console.error('Error cargando Supabase:', firstError);
+                document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full bg-rose-500';
+                document.getElementById('sync-text').textContent = 'Error de conexión / RLS';
+                showToast(`No se pudieron cargar los datos de Supabase: ${firstError.message}`, 'error');
+                return;
+            }
+
+            if (rCas.data?.length) {
                 appData.casona = rCas.data.map(r => ({
                     id: r.id, name: r.name, pricePerBed: r.price_per_bed, status: r.status, beds: r.beds || [false, false, false, false]
                 }));
             }
-            if (!rCab.error && rCab.data?.length) appData.cabanas = rCab.data;
-            if (!rEv.error && rEv.data) appData.events = rEv.data.map(mapEventFromDb);
-            if (!rGu.error && rGu.data) appData.guests = rGu.data.map(mapGuestFromDb);
+            if (rCab.data?.length) appData.cabanas = rCab.data;
+            if (rEv.data) appData.events = rEv.data.map(mapEventFromDb);
+            if (rGu.data) appData.guests = rGu.data.map(mapGuestFromDb);
 
             document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full bg-emerald-400';
             document.getElementById('sync-text').textContent = 'Supabase conectado';
@@ -927,9 +951,9 @@
 
             const filterEv = document.getElementById('filter-guest-event');
             if (filterEv) {
-                const prev = filterEv.value || 'Todos';
-                filterEv.innerHTML = `<option value="Todos">Todos los eventos</option><option value="__NONE__">Sin evento / Particular</option>${eventOpts}`;
-                filterEv.value = prev;
+                const prev = filterEv.value || '__TODAY__';
+                filterEv.innerHTML = `<option value="__TODAY__">Evento de hoy</option><option value="Todos">Todos los eventos</option><option value="__NONE__">Sin evento / Particular</option>${eventOpts}`;
+                filterEv.value = Array.from(filterEv.options).some(o => o.value === prev) ? prev : '__TODAY__';
             }
 
             const filterCasEv = document.getElementById('filter-casona-event');
@@ -1267,16 +1291,27 @@
         // ==================== RENDER: HUÉSPEDES Y COCINA ====================
         const renderGuests = () => {
             const query = (document.getElementById('search-guests')?.value || '').toLowerCase();
-            const evFilter = document.getElementById('filter-guest-event')?.value || 'Todos';
+            const evFilter = document.getElementById('filter-guest-event')?.value || '__TODAY__';
             const roleFilter = document.getElementById('filter-guest-role')?.value || 'Todos';
+            const dietFilter = document.getElementById('filter-guest-diet')?.value || 'Todas';
             const tbody = document.getElementById('guests-table-body');
             if (!tbody) return;
 
+            const today = getTodayStr(0);
+            const activeTodayEventIds = new Set(
+                appData.events
+                    .filter(ev => ev.status !== 'Cancelado' && today >= ev.startDate && today <= (ev.endDate || ev.startDate))
+                    .map(ev => ev.id)
+            );
+
             const filtered = appData.guests.filter(g => {
                 const gRole = g.role || 'Huésped';
+                const gDiet = g.diet || 'Estándar';
+                if (evFilter === '__TODAY__' && !(g.eventId && activeTodayEventIds.has(g.eventId))) return false;
                 if (evFilter === '__NONE__' && g.eventId) return false;
-                if (evFilter !== 'Todos' && evFilter !== '__NONE__' && g.eventId !== evFilter) return false;
+                if (evFilter !== 'Todos' && evFilter !== '__NONE__' && evFilter !== '__TODAY__' && g.eventId !== evFilter) return false;
                 if (roleFilter !== 'Todos' && gRole !== roleFilter) return false;
+                if (dietFilter !== 'Todas' && gDiet !== dietFilter) return false;
                 if (!query) return true;
                 return (
                     g.name.toLowerCase().includes(query) ||
@@ -1288,7 +1323,10 @@
             });
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-stone-400 text-sm">No se encontraron personas.</td></tr>`;
+                const emptyMsg = evFilter === '__TODAY__' && activeTodayEventIds.size === 0
+                    ? `No hay eventos programados para hoy (${today}).`
+                    : 'No se encontraron personas.';
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-stone-400 text-sm">${emptyMsg}</td></tr>`;
                 return;
             }
 
@@ -1303,7 +1341,6 @@
                     </td>
                     <td class="px-4 py-3 text-xs">
                         <p class="font-semibold text-stone-800">${escapeHtml(getEventName(g.eventId))}</p>
-                        <p class="text-stone-500">${escapeHtml(g.lodging)}</p>
                     </td>
                     <td class="px-4 py-3 text-xs">
                         <span class="font-semibold text-stone-800">${escapeHtml(g.diet)}</span>
