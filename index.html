@@ -547,6 +547,8 @@
         const SUPABASE_ANON_KEY = 'sb_publishable_XAUN38pO8N52y21cQIkyYA_6xTdsW5R';
 
         let supabaseClient = null;
+        let realtimeChannel = null;
+        let realtimeReloadTimer = null;
         const STORAGE_KEY = 'casona_cabanas_pms_v3';
         let appData = { casona: [], cabanas: [], events: [], guests: [] };
         let calendarCursor = new Date();
@@ -835,9 +837,50 @@
             if (rGu.data) appData.guests = rGu.data.map(mapGuestFromDb);
 
             document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full bg-emerald-400';
-            document.getElementById('sync-text').textContent = 'Supabase conectado';
+            document.getElementById('sync-text').textContent = 'Supabase en vivo';
             saveLocalData();
             renderAll();
+        };
+
+        const scheduleRealtimeReload = () => {
+            if (realtimeReloadTimer) clearTimeout(realtimeReloadTimer);
+            realtimeReloadTimer = setTimeout(() => {
+                loadDataFromSupabase();
+            }, 250);
+        };
+
+        const subscribeRealtime = () => {
+            if (!supabaseClient) return;
+            if (realtimeChannel) {
+                try { supabaseClient.removeChannel(realtimeChannel); } catch (_) {}
+                realtimeChannel = null;
+            }
+            realtimeChannel = supabaseClient
+                .channel('pms-live-sync')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'events' }, scheduleRealtimeReload)
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'guests' }, scheduleRealtimeReload)
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'casona_rooms' }, scheduleRealtimeReload)
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'cabanas' }, scheduleRealtimeReload)
+                .subscribe((status) => {
+                    const dot = document.getElementById('sync-dot');
+                    const txt = document.getElementById('sync-text');
+                    if (!dot || !txt) return;
+                    if (status === 'SUBSCRIBED') {
+                        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                        txt.textContent = 'En vivo (tiempo real)';
+                    }
+                });
+        };
+
+        const unsubscribeRealtime = () => {
+            if (realtimeReloadTimer) {
+                clearTimeout(realtimeReloadTimer);
+                realtimeReloadTimer = null;
+            }
+            if (supabaseClient && realtimeChannel) {
+                try { supabaseClient.removeChannel(realtimeChannel); } catch (_) {}
+                realtimeChannel = null;
+            }
         };
 
         const setAuthUi = (isLoggedIn) => {
@@ -864,6 +907,7 @@
                 if (error) throw error;
                 setAuthUi(true);
                 await loadDataFromSupabase();
+                subscribeRealtime();
                 showToast('Sesión iniciada', 'success');
             } catch (err) {
                 errEl.textContent = 'Correo o contraseña incorrectos.';
@@ -875,6 +919,7 @@
         };
 
         const handleLogout = async () => {
+            unsubscribeRealtime();
             if (supabaseClient) {
                 try { await supabaseClient.auth.signOut(); } catch (_) {}
             }
@@ -896,6 +941,7 @@
                 }
                 setAuthUi(true);
                 await loadDataFromSupabase();
+                subscribeRealtime();
             } catch (err) {
                 console.warn('Supabase fallback a local:', err);
             }
