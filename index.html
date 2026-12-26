@@ -254,6 +254,9 @@
                     </select>
                 </div>
 
+                <!-- Conteo rápido de dietas del evento/filtro actual -->
+                <div id="kitchen-diet-summary" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5"></div>
+
                 <!-- Tabla limpia de personas y dietas (sin Casona ni Cabañas) -->
                 <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
@@ -549,8 +552,8 @@
     <!-- ==================== SCRIPT PRINCIPAL ==================== -->
     <script>
         // Pega aquí tus credenciales de Supabase si deseas sincronizar en tiempo real
-        const SUPABASE_URL = 'https://ezuswlhbhlvkpuqbbfpk.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_XAUN38pO8N52y21cQIkyYA_6xTdsW5R';
+        const SUPABASE_URL = 'TU_SUPABASE_URL';
+        const SUPABASE_ANON_KEY = 'TU_SUPABASE_ANON_KEY';
 
         let supabaseClient = null;
         const STORAGE_KEY = 'casona_cabanas_pms_v3';
@@ -1304,12 +1307,75 @@
                     .map(ev => ev.id)
             );
 
-            const filtered = appData.guests.filter(g => {
+            // Base de personas del evento seleccionado (para el conteo de dietas)
+            const eventScopedGuests = appData.guests.filter(g => {
+                if (evFilter === '__TODAY__') return !!(g.eventId && activeTodayEventIds.has(g.eventId));
+                if (evFilter === '__NONE__') return !g.eventId;
+                if (evFilter !== 'Todos') return g.eventId === evFilter;
+                return true;
+            });
+
+            // Renderizar conteo de dietas en Cocina
+            const summaryEl = document.getElementById('kitchen-diet-summary');
+            if (summaryEl) {
+                const counts = {
+                    'Estándar': 0,
+                    'Vegetariano': 0,
+                    'Vegano': 0,
+                    'Celíaco': 0,
+                    'Alergia': 0
+                };
+                eventScopedGuests.forEach(g => {
+                    const d = g.diet || 'Estándar';
+                    if (Object.prototype.hasOwnProperty.call(counts, d)) {
+                        counts[d] += 1;
+                    } else {
+                        counts[d] = 1;
+                    }
+                });
+                const specialTotal = eventScopedGuests.length - (counts['Estándar'] || 0);
+                const totalPeople = eventScopedGuests.length;
+                const tablesNeeded = totalPeople > 0 ? Math.ceil(totalPeople / 6) : 0;
+
+                summaryEl.innerHTML = `
+                    <div class="bg-white rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 shadow-sm">
+                        <span class="text-[11px] font-medium text-emerald-700 block">Total personas</span>
+                        <span class="text-xl font-bold text-emerald-800">${totalPeople}</span>
+                    </div>
+                    <div class="bg-white rounded-xl border border-sky-200 bg-sky-50/40 p-3 shadow-sm">
+                        <span class="text-[11px] font-medium text-sky-700 block">Mesas (6 puestos)</span>
+                        <span class="text-xl font-bold text-sky-800">${tablesNeeded}</span>
+                    </div>
+                    <div class="bg-white rounded-xl border border-stone-200 p-3 shadow-sm">
+                        <span class="text-[11px] font-medium text-stone-500 block">Dieta especial</span>
+                        <span class="text-xl font-bold text-rose-700">${specialTotal}</span>
+                    </div>
+                    <div class="bg-white rounded-xl border border-stone-200 p-3 shadow-sm">
+                        <span class="text-[11px] font-medium text-stone-500 block">Estándar</span>
+                        <span class="text-xl font-bold text-stone-800">${counts['Estándar']}</span>
+                    </div>
+                    <div class="bg-white rounded-xl border border-stone-200 p-3 shadow-sm">
+                        <span class="text-[11px] font-medium text-stone-500 block">Vegetariano</span>
+                        <span class="text-xl font-bold text-emerald-700">${counts['Vegetariano']}</span>
+                    </div>
+                    <div class="bg-white rounded-xl border border-stone-200 p-3 shadow-sm">
+                        <span class="text-[11px] font-medium text-stone-500 block">Vegano</span>
+                        <span class="text-xl font-bold text-teal-700">${counts['Vegano']}</span>
+                    </div>
+                    <div class="bg-white rounded-xl border border-stone-200 p-3 shadow-sm">
+                        <span class="text-[11px] font-medium text-stone-500 block">Celíaco</span>
+                        <span class="text-xl font-bold text-amber-700">${counts['Celíaco']}</span>
+                    </div>
+                    <div class="bg-white rounded-xl border border-stone-200 p-3 shadow-sm">
+                        <span class="text-[11px] font-medium text-stone-500 block">Alergia</span>
+                        <span class="text-xl font-bold text-rose-600">${counts['Alergia']}</span>
+                    </div>
+                `;
+            }
+
+            const filtered = eventScopedGuests.filter(g => {
                 const gRole = g.role || 'Huésped';
                 const gDiet = g.diet || 'Estándar';
-                if (evFilter === '__TODAY__' && !(g.eventId && activeTodayEventIds.has(g.eventId))) return false;
-                if (evFilter === '__NONE__' && g.eventId) return false;
-                if (evFilter !== 'Todos' && evFilter !== '__NONE__' && evFilter !== '__TODAY__' && g.eventId !== evFilter) return false;
                 if (roleFilter !== 'Todos' && gRole !== roleFilter) return false;
                 if (dietFilter !== 'Todas' && gDiet !== dietFilter) return false;
                 if (!query) return true;
