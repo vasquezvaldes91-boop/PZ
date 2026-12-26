@@ -543,8 +543,8 @@
     <!-- ==================== SCRIPT PRINCIPAL ==================== -->
     <script>
         // Pega aquí tus credenciales de Supabase si deseas sincronizar en tiempo real
-        const SUPABASE_URL = 'https://ezuswlhbhlvkpuqbbfpk.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_XAUN38pO8N52y21cQIkyYA_6xTdsW5R';
+        const SUPABASE_URL = 'TU_SUPABASE_URL';
+        const SUPABASE_ANON_KEY = 'TU_SUPABASE_ANON_KEY';
 
         let supabaseClient = null;
         let realtimeChannel = null;
@@ -1554,9 +1554,8 @@
             const evFilter = document.getElementById('filter-casona-event')?.value || 'Todos';
 
             grid.innerHTML = appData.casona.map(r => {
-                const beds = ensureBedsLength(r.beds, 4);
                 const occupants = getLodgingGuests(r.name, evFilter);
-                const occupiedCount = Math.max(beds.filter(Boolean).length, occupants.length);
+                const occupiedCount = occupants.length;
 
                 return `
                     <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-3 flex flex-col justify-between">
@@ -1566,31 +1565,53 @@
                                 <span class="text-xs font-semibold text-stone-500">${Math.min(occupiedCount, 4)}/4 camas</span>
                             </div>
                             <div class="grid grid-cols-2 gap-2">
-                                ${beds.map((occ, idx) => {
-                                    const guest = occupants[idx];
-                                    const isOccupied = occ || !!guest;
+                                ${[0, 1, 2, 3].map(idx => {
+                                    const guest = occupants[idx] || null;
+                                    const isOccupied = !!guest;
+                                    const hasArrived = guest ? !!guest.checkedIn : false;
+                                    const bedStyle = !isOccupied
+                                        ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                                        : hasArrived
+                                            ? 'bg-rose-50 border-rose-200 text-rose-800'
+                                            : 'bg-amber-50 border-amber-200 text-amber-800';
+                                    const bedLabel = guest ? escapeHtml(guest.name) : 'Libre';
+                                    const clickAttr = guest
+                                        ? `onclick="openGuestModal('${escapeHtml(guest.id)}', null, false, true)" title="Clic para cambiar de alojamiento"`
+                                        : `title="Cama libre"`;
+                                    const cursorCls = guest ? 'cursor-pointer hover:opacity-85 transition-opacity' : 'cursor-default';
                                     return `
-                                        <button onclick="toggleBed('${escapeHtml(r.id)}', ${idx})" class="py-2 px-2 rounded-xl text-xs font-semibold border transition-colors text-left ${isOccupied ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-700'}">
+                                        <button type="button" ${clickAttr} class="py-2 px-2 rounded-xl text-xs font-semibold border text-left ${bedStyle} ${cursorCls}">
                                             <span class="block text-[10px] uppercase opacity-75">Cama ${idx + 1}</span>
-                                            <span class="truncate block">${guest ? escapeHtml(guest.name) : (isOccupied ? 'Ocupada' : 'Libre')}</span>
+                                            <span class="truncate block">${bedLabel}</span>
                                         </button>
                                     `;
                                 }).join('')}
                             </div>
                         </div>
 
-                        <div class="border-t border-stone-100 pt-2.5 space-y-1">
-                            <span class="text-[10px] font-bold uppercase text-stone-400 block">Alojados (${occupants.length})</span>
-                            ${occupants.length ? occupants.map(g => `
-                                <div class="text-xs flex items-center justify-between gap-2 bg-stone-50 px-2 py-1 rounded-lg">
-                                    <span class="font-medium text-stone-800 truncate">${escapeHtml(g.name)}</span>
-                                    <span class="text-[10px] text-emerald-700 font-semibold shrink-0">${escapeHtml(getEventName(g.eventId))}</span>
-                                </div>
-                            `).join('') : `<p class="text-[11px] text-stone-400">Sin huéspedes asignados.</p>`}
-                        </div>
+                        <select onchange="changeCasonaStatus('${escapeHtml(r.id)}', this.value)" class="text-xs bg-stone-50 border border-stone-200 rounded-lg px-2 py-1.5">
+                            <option value="Disponible" ${r.status === 'Disponible' ? 'selected' : ''}>Libre</option>
+                            <option value="Limpieza" ${r.status === 'Limpieza' ? 'selected' : ''}>Limpieza</option>
+                            <option value="Mantenimiento" ${r.status === 'Mantenimiento' ? 'selected' : ''}>Mantenimiento</option>
+                        </select>
                     </div>
                 `;
             }).join('');
+        };
+
+        const changeCasonaStatus = async (roomId, status) => {
+            const room = appData.casona.find(r => r.id === roomId);
+            if (!room) return;
+            room.status = status;
+            saveLocalData();
+            if (supabaseClient) {
+                try {
+                    await supabaseClient.from('casona_rooms').upsert({
+                        id: room.id, name: room.name, price_per_bed: room.pricePerBed, status: room.status, beds: room.beds || [false, false, false, false]
+                    });
+                } catch (_) {}
+            }
+            renderCasona();
         };
 
         const changeCabanaStatus = async (cabId, status) => {
@@ -1610,7 +1631,6 @@
             const evFilter = document.getElementById('filter-cabanas-event')?.value || 'Todos';
             const badge = {
                 Disponible: 'bg-emerald-100 text-emerald-800',
-                Ocupada: 'bg-rose-100 text-rose-800',
                 Limpieza: 'bg-amber-100 text-amber-800',
                 Mantenimiento: 'bg-stone-200 text-stone-700'
             };
@@ -1618,32 +1638,37 @@
             grid.innerHTML = appData.cabanas.map(c => {
                 const occupants = getLodgingGuests(c.name, evFilter);
                 const beds = [0, 1].map(idx => occupants[idx] || null);
-                const effectiveStatus = occupants.length > 0 && c.status === 'Disponible' ? 'Ocupada' : c.status;
+                const statusLabel = c.status === 'Disponible' ? 'Libre' : c.status;
 
                 return `
                     <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex flex-col justify-between gap-3">
                         <div class="space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
                                 <h4 class="font-bold text-stone-900">${escapeHtml(c.name)}</h4>
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badge[effectiveStatus] || badge.Disponible}">${escapeHtml(effectiveStatus)}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badge[c.status] || badge.Disponible}">${escapeHtml(statusLabel)}</span>
                             </div>
                             <div class="grid grid-cols-1 gap-1.5">
-                                ${beds.map((guest, idx) => `
-                                    <div class="px-2.5 py-1.5 rounded-xl border text-xs ${guest ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-700'}">
-                                        <span class="text-[10px] font-bold uppercase opacity-75 block">Cama ${idx + 1}</span>
-                                        <span class="font-semibold truncate block">${guest ? escapeHtml(guest.name) : 'Libre'}</span>
-                                    </div>
-                                `).join('')}
+                                ${beds.map((guest, idx) => {
+                                    const bedStyle = !guest
+                                        ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                                        : guest.checkedIn
+                                            ? 'bg-rose-50 border-rose-200 text-rose-800'
+                                            : 'bg-amber-50 border-amber-200 text-amber-800';
+                                    const clickAttr = guest
+                                        ? `onclick="openGuestModal('${escapeHtml(guest.id)}', null, false, true)" title="Clic para cambiar de alojamiento"`
+                                        : '';
+                                    const cursorCls = guest ? 'cursor-pointer hover:opacity-85 transition-opacity' : '';
+                                    return `
+                                        <div ${clickAttr} class="px-2.5 py-1.5 rounded-xl border text-xs ${bedStyle} ${cursorCls}">
+                                            <span class="text-[10px] font-bold uppercase opacity-75 block">Cama ${idx + 1}</span>
+                                            <span class="font-semibold truncate block">${guest ? escapeHtml(guest.name) : 'Libre'}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
                             </div>
-                            ${occupants.length ? `
-                                <div class="text-[11px] text-stone-500">
-                                    Evento: <span class="font-semibold text-emerald-700">${escapeHtml(getEventName(occupants[0].eventId))}</span>
-                                </div>
-                            ` : ''}
                         </div>
                         <select onchange="changeCabanaStatus('${escapeHtml(c.id)}', this.value)" class="text-xs bg-stone-50 border border-stone-200 rounded-lg px-2 py-1.5">
-                            <option value="Disponible" ${c.status === 'Disponible' ? 'selected' : ''}>Disponible</option>
-                            <option value="Ocupada" ${c.status === 'Ocupada' ? 'selected' : ''}>Ocupada</option>
+                            <option value="Disponible" ${c.status === 'Disponible' ? 'selected' : ''}>Libre</option>
                             <option value="Limpieza" ${c.status === 'Limpieza' ? 'selected' : ''}>Limpieza</option>
                             <option value="Mantenimiento" ${c.status === 'Mantenimiento' ? 'selected' : ''}>Mantenimiento</option>
                         </select>
@@ -1754,15 +1779,37 @@
             });
         };
 
-        const openGuestModal = (id = null, presetEventId = null, kitchenOnly = false) => {
+        const setGuestLodgingOnlyMode = (isLodgingOnly) => {
+            const allIds = [
+                'g-name', 'g-doc', 'g-phone', 'g-event', 'g-lodging', 'g-role',
+                'g-email', 'g-emergency', 'g-diet', 'g-diet-detail',
+                'g-breakfast', 'g-lunch', 'g-dinner', 'g-notes'
+            ];
+            allIds.forEach(fid => {
+                const el = document.getElementById(fid);
+                if (!el) return;
+                const shouldDisable = isLodgingOnly ? fid !== 'g-lodging' : false;
+                el.disabled = shouldDisable;
+                if (el.type !== 'checkbox') {
+                    el.classList.toggle('bg-stone-100', shouldDisable);
+                    el.classList.toggle('text-stone-500', shouldDisable);
+                    el.classList.toggle('cursor-not-allowed', shouldDisable);
+                }
+            });
+        };
+
+        const openGuestModal = (id = null, presetEventId = null, kitchenOnly = false, lodgingOnly = false) => {
             populateEventSelects();
             document.getElementById('form-guest').reset();
             document.getElementById('g-id').value = id || '';
             setGuestPersonalFieldsDisabled(false);
+            setGuestLodgingOnlyMode(false);
             if (id) {
                 const g = appData.guests.find(x => x.id === id);
                 if (g) {
-                    document.getElementById('g-modal-title').textContent = kitchenOnly ? 'Editar Alimentación (Cocina)' : 'Editar Persona';
+                    document.getElementById('g-modal-title').textContent = lodgingOnly
+                        ? 'Cambiar Alojamiento'
+                        : (kitchenOnly ? 'Editar Alimentación (Cocina)' : 'Editar Persona');
                     document.getElementById('g-name').value = g.name;
                     document.getElementById('g-doc').value = g.doc;
                     document.getElementById('g-phone').value = g.phone;
@@ -1777,7 +1824,9 @@
                     document.getElementById('g-lunch').checked = !!g.meals?.lunch;
                     document.getElementById('g-dinner').checked = !!g.meals?.dinner;
                     document.getElementById('g-notes').value = g.notes || '';
-                    if (kitchenOnly) {
+                    if (lodgingOnly) {
+                        setGuestLodgingOnlyMode(true);
+                    } else if (kitchenOnly) {
                         setGuestPersonalFieldsDisabled(true);
                     }
                 }
