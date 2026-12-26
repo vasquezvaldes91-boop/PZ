@@ -257,9 +257,8 @@
                                 <tr class="bg-stone-50 text-stone-500 text-xs uppercase tracking-wider border-b border-stone-200">
                                     <th class="px-4 py-3 font-semibold">Persona / Rol</th>
                                     <th class="px-4 py-3 font-semibold">Evento</th>
-                                    <th class="px-4 py-3 font-semibold">Dieta / Alergia</th>
-                                    <th class="px-4 py-3 font-semibold text-center">Comidas (D/A/C)</th>
-                                    <th class="px-4 py-3 font-semibold text-right">Acciones</th>
+                                    <th class="px-4 py-3 font-semibold">Dieta</th>
+                                    <th class="px-4 py-3 font-semibold">Detalle de alimentación</th>
                                 </tr>
                             </thead>
                             <tbody id="guests-table-body" class="divide-y divide-stone-100 text-sm">
@@ -1393,12 +1392,12 @@
                 const emptyMsg = evFilter === '__TODAY__' && activeTodayEventIds.size === 0
                     ? `No hay eventos programados para hoy (${today}).`
                     : 'No se encontraron personas.';
-                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-stone-400 text-sm">${emptyMsg}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-8 text-center text-stone-400 text-sm">${emptyMsg}</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = filtered.map(g => `
-                <tr class="hover:bg-stone-50">
+                <tr onclick="openGuestModal('${escapeHtml(g.id)}', null, true)" class="hover:bg-stone-50 cursor-pointer transition-colors" title="Clic para ver o modificar alimentación">
                     <td class="px-4 py-3">
                         <div class="flex items-center gap-2 flex-wrap">
                             <p class="font-semibold text-stone-900">${escapeHtml(g.name)}</p>
@@ -1410,17 +1409,10 @@
                         <p class="font-semibold text-stone-800">${escapeHtml(getEventName(g.eventId))}</p>
                     </td>
                     <td class="px-4 py-3 text-xs">
-                        <span class="font-semibold text-stone-800">${escapeHtml(g.diet)}</span>
-                        ${g.dietDetail ? `<p class="text-stone-500">${escapeHtml(g.dietDetail)}</p>` : ''}
+                        <span class="font-semibold text-stone-800">${escapeHtml(g.diet || 'Estándar')}</span>
                     </td>
-                    <td class="px-4 py-3 text-center text-[11px] space-x-1 whitespace-nowrap">
-                        <span class="px-1.5 py-0.5 rounded ${g.meals?.breakfast ? 'bg-amber-100 text-amber-800 font-bold' : 'bg-stone-100 text-stone-400'}">D</span>
-                        <span class="px-1.5 py-0.5 rounded ${g.meals?.lunch ? 'bg-emerald-100 text-emerald-800 font-bold' : 'bg-stone-100 text-stone-400'}">A</span>
-                        <span class="px-1.5 py-0.5 rounded ${g.meals?.dinner ? 'bg-indigo-100 text-indigo-800 font-bold' : 'bg-stone-100 text-stone-400'}">C</span>
-                    </td>
-                    <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
-                        <button onclick="openGuestModal('${escapeHtml(g.id)}')" class="text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 px-2.5 py-1 rounded-lg">Editar</button>
-                        <button onclick="deleteGuest('${escapeHtml(g.id)}')" class="text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1 rounded-lg">Eliminar</button>
+                    <td class="px-4 py-3 text-xs text-stone-600">
+                        ${g.dietDetail ? escapeHtml(g.dietDetail) : '<span class="text-stone-400">Sin detalle</span>'}
                     </td>
                 </tr>
             `).join('');
@@ -1652,14 +1644,27 @@
         };
 
         // ==================== CRUD HUÉSPEDES ====================
-        const openGuestModal = (id = null, presetEventId = null) => {
+        const setGuestPersonalFieldsDisabled = (isDisabled) => {
+            const ids = ['g-name', 'g-doc', 'g-phone', 'g-event', 'g-lodging', 'g-role', 'g-email', 'g-emergency'];
+            ids.forEach(fid => {
+                const el = document.getElementById(fid);
+                if (!el) return;
+                el.disabled = isDisabled;
+                el.classList.toggle('bg-stone-100', isDisabled);
+                el.classList.toggle('text-stone-500', isDisabled);
+                el.classList.toggle('cursor-not-allowed', isDisabled);
+            });
+        };
+
+        const openGuestModal = (id = null, presetEventId = null, kitchenOnly = false) => {
             populateEventSelects();
             document.getElementById('form-guest').reset();
             document.getElementById('g-id').value = id || '';
+            setGuestPersonalFieldsDisabled(false);
             if (id) {
                 const g = appData.guests.find(x => x.id === id);
                 if (g) {
-                    document.getElementById('g-modal-title').textContent = 'Editar Persona';
+                    document.getElementById('g-modal-title').textContent = kitchenOnly ? 'Editar Alimentación (Cocina)' : 'Editar Persona';
                     document.getElementById('g-name').value = g.name;
                     document.getElementById('g-doc').value = g.doc;
                     document.getElementById('g-phone').value = g.phone;
@@ -1674,6 +1679,9 @@
                     document.getElementById('g-lunch').checked = !!g.meals?.lunch;
                     document.getElementById('g-dinner').checked = !!g.meals?.dinner;
                     document.getElementById('g-notes').value = g.notes || '';
+                    if (kitchenOnly) {
+                        setGuestPersonalFieldsDisabled(true);
+                    }
                 }
             } else {
                 document.getElementById('g-modal-title').textContent = 'Agregar Persona';
