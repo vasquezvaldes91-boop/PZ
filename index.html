@@ -183,18 +183,18 @@
             <!-- ========== 2. RECEPCIÓN ========== -->
             <section id="view-reception" class="view-section hidden space-y-5">
                 <div class="grid grid-cols-3 gap-3 sm:gap-4">
-                    <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
+                    <button type="button" id="rec-card-pending" onclick="setReceptionFilter('Pendiente')" class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm text-left transition-all cursor-pointer hover:shadow-md">
                         <span class="text-xs text-stone-500 block">Por llegar</span>
                         <span id="rec-pending" class="text-2xl font-bold text-amber-600">0</span>
-                    </div>
-                    <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
+                    </button>
+                    <button type="button" id="rec-card-arrived" onclick="setReceptionFilter('Llegó')" class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm text-left transition-all cursor-pointer hover:shadow-md">
                         <span class="text-xs text-stone-500 block">Ya llegaron</span>
                         <span id="rec-arrived" class="text-2xl font-bold text-emerald-700">0</span>
-                    </div>
-                    <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
+                    </button>
+                    <button type="button" id="rec-card-total" onclick="setReceptionFilter('Todos')" class="bg-white rounded-2xl border border-emerald-500 ring-2 ring-emerald-500/30 p-4 shadow-sm text-left transition-all cursor-pointer hover:shadow-md">
                         <span class="text-xs text-stone-500 block">Total huéspedes</span>
                         <span id="rec-total" class="text-2xl font-bold text-stone-900">0</span>
-                    </div>
+                    </button>
                 </div>
 
                 <div class="flex flex-wrap gap-2">
@@ -1158,6 +1158,18 @@
         };
 
         // ==================== RENDER: RECEPCIÓN ====================
+        const setReceptionFilter = (filterValue) => {
+            const select = document.getElementById('rec-filter');
+            if (!select) return;
+            // Si ya estaba filtrado por Por llegar o Ya llegaron y se vuelve a pinchar, vuelve a Todos
+            if (select.value === filterValue && filterValue !== 'Todos') {
+                select.value = 'Todos';
+            } else {
+                select.value = filterValue;
+            }
+            renderReception();
+        };
+
         const toggleCheckIn = async (guestId) => {
             const g = appData.guests.find(x => x.id === guestId);
             if (!g) return;
@@ -1190,6 +1202,16 @@
             const filter = document.getElementById('rec-filter')?.value || 'Todos';
             const roleFilter = document.getElementById('rec-role-filter')?.value || 'Todos';
 
+            // Resaltar visualmente la tarjeta activa
+            const cardPending = document.getElementById('rec-card-pending');
+            const cardArrived = document.getElementById('rec-card-arrived');
+            const cardTotal = document.getElementById('rec-card-total');
+            const activeCls = 'bg-white rounded-2xl border-2 border-emerald-600 ring-2 ring-emerald-500/20 p-4 shadow-sm text-left transition-all cursor-pointer';
+            const idleCls = 'bg-white rounded-2xl border border-stone-200 p-4 shadow-sm text-left transition-all cursor-pointer hover:shadow-md';
+            if (cardPending) cardPending.className = filter === 'Pendiente' ? activeCls : idleCls;
+            if (cardArrived) cardArrived.className = filter === 'Llegó' ? activeCls : idleCls;
+            if (cardTotal) cardTotal.className = filter === 'Todos' ? activeCls : idleCls;
+
             const filtered = todayGuests.filter(g => {
                 const gRole = g.role || 'Huésped';
                 const matchText = g.name.toLowerCase().includes(query) ||
@@ -1216,13 +1238,13 @@
             }
 
             listEl.innerHTML = filtered.map(g => `
-                <div class="bg-white rounded-2xl border ${g.checkedIn ? 'border-emerald-200 bg-emerald-50/20' : 'border-stone-200'} p-4 shadow-sm flex flex-col justify-between gap-3">
+                <div onclick="openGuestModal('${escapeHtml(g.id)}')" class="bg-white rounded-2xl border ${g.checkedIn ? 'border-emerald-200 bg-emerald-50/20' : 'border-stone-200'} p-4 shadow-sm flex flex-col justify-between gap-3 cursor-pointer hover:shadow-md transition-all" title="Clic para editar datos">
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <div class="flex items-center gap-2 flex-wrap">
-                                <button type="button" onclick="openGuestModal('${escapeHtml(g.id)}')" class="font-bold text-stone-900 hover:text-emerald-700 underline-offset-2 hover:underline text-left" title="Clic para editar datos">
+                                <span class="font-bold text-stone-900 text-left">
                                     ${escapeHtml(g.name)}
-                                </button>
+                                </span>
                                 ${getRoleBadge(g.role)}
                             </div>
                             <p class="text-xs text-stone-500">${escapeHtml(g.doc)} • ${escapeHtml(g.phone)}</p>
@@ -1236,7 +1258,7 @@
                         <span class="text-stone-400 block text-[10px] uppercase font-bold">Alojamiento asignado</span>
                         <span class="font-bold text-sm text-stone-900">${escapeHtml(g.lodging)}</span>
                     </div>
-                    <button type="button" onclick="toggleCheckIn('${escapeHtml(g.id)}')" class="w-full py-2 rounded-xl text-xs font-semibold transition-colors ${g.checkedIn ? 'bg-stone-100 hover:bg-stone-200 text-stone-700' : 'bg-emerald-700 hover:bg-emerald-800 text-white'}">
+                    <button type="button" onclick="event.stopPropagation(); toggleCheckIn('${escapeHtml(g.id)}')" class="w-full py-2 rounded-xl text-xs font-semibold transition-colors ${g.checkedIn ? 'bg-stone-100 hover:bg-stone-200 text-stone-700' : 'bg-emerald-700 hover:bg-emerald-800 text-white'}">
                         ${g.checkedIn ? 'Marcar como pendiente' : 'Ya llegó (Check-in)'}
                     </button>
                 </div>
