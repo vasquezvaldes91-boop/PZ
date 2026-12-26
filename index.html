@@ -194,7 +194,7 @@
             <!-- ========== 4. COCINA / HUÉSPEDES ========== -->
             <section id="view-guests" class="view-section hidden space-y-5">
                 <div class="flex flex-wrap gap-2">
-                    <input type="text" id="search-guests" oninput="renderGuests()" placeholder="Buscar nombre, RUT, rol o dieta..." class="flex-1 min-w-[220px] px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white">
+                    <input type="text" id="search-guests" oninput="renderGuests()" placeholder="Buscar nombre, RUT, rol o dieta..." class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white">
                     <select id="filter-guest-event" onchange="renderGuests()" class="px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white">
                         <option value="Todos">Todos los eventos</option>
                     </select>
@@ -224,11 +224,29 @@
 
             <!-- ========== 5. CASONA ========== -->
             <section id="view-casona" class="view-section hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-stone-900">Habitaciones de Casona (4 camas por habitación)</h3>
+                        <p class="text-xs text-stone-500">Filtra por evento para ver quién se queda en cada pieza.</p>
+                    </div>
+                    <select id="filter-casona-event" onchange="renderCasona()" class="px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white min-w-[220px]">
+                        <option value="Todos">Todos los eventos</option>
+                    </select>
+                </div>
                 <div id="casona-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
             </section>
 
             <!-- ========== 6. CABAÑAS ========== -->
             <section id="view-cabanas" class="view-section hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-stone-900">Cabañas (2 camas por cabaña)</h3>
+                        <p class="text-xs text-stone-500">Filtra por evento para ver quién se queda en cada cabaña.</p>
+                    </div>
+                    <select id="filter-cabanas-event" onchange="renderCabanas()" class="px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white min-w-[220px]">
+                        <option value="Todos">Todos los eventos</option>
+                    </select>
+                </div>
                 <div id="cabanas-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>
             </section>
 
@@ -486,6 +504,7 @@
         let appData = { casona: [], cabanas: [], events: [], guests: [] };
         let calendarCursor = new Date();
         let currentEventGuestsId = null;
+        let currentLodging = 'Sin asignar';
 
         // Paleta de colores para diferenciar eventos en el calendario
         const EVENT_COLORS = [
@@ -760,6 +779,15 @@
         const populateEventSelects = () => {
             const eventOpts = appData.events.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)} (${escapeHtml(e.startDate)})</option>`).join('');
 
+            const exportSel = document.getElementById('export-event-select');
+            if (exportSel) {
+                const prev = exportSel.value;
+                exportSel.innerHTML = appData.events.length
+                    ? eventOpts
+                    : `<option value="">Sin eventos</option>`;
+                if (prev && appData.events.some(e => e.id === prev)) exportSel.value = prev;
+            }
+
             const filterEv = document.getElementById('filter-guest-event');
             if (filterEv) {
                 const prev = filterEv.value || 'Todos';
@@ -767,25 +795,30 @@
                 filterEv.value = prev;
             }
 
-            const gEvent = document.getElementById('g-event');
-            if (gEvent) {
-                const prev = gEvent.value || '';
-                gEvent.innerHTML = `<option value="">-- Selecciona un evento --</option>${eventOpts}<option value="__NONE__">Sin evento / Particular</option>`;
-                gEvent.value = prev;
+            const filterCasEv = document.getElementById('filter-casona-event');
+            if (filterCasEv) {
+                const prev = filterCasEv.value || 'Todos';
+                filterCasEv.innerHTML = `<option value="Todos">Todos los eventos</option><option value="__NONE__">Sin evento / Particular</option>${eventOpts}`;
+                filterCasEv.value = prev;
             }
 
-            const expSel = document.getElementById('export-event-select');
-            if (expSel) {
-                const prev = expSel.value;
-                expSel.innerHTML = appData.events.length
-                    ? eventOpts
-                    : `<option value="">Sin eventos creados</option>`;
-                if (prev && appData.events.some(e => e.id === prev)) expSel.value = prev;
+            const filterCabEv = document.getElementById('filter-cabanas-event');
+            if (filterCabEv) {
+                const prev = filterCabEv.value || 'Todos';
+                filterCabEv.innerHTML = `<option value="Todos">Todos los eventos</option><option value="__NONE__">Sin evento / Particular</option>${eventOpts}`;
+                filterCabEv.value = prev;
+            }
+
+            const gEvent = document.getElementById('g-event');
+            if (gEvent) {
+                const prev = gEvent.value;
+                gEvent.innerHTML = `<option value="">Selecciona un evento...</option><option value="__NONE__">Sin evento / Particular</option>${eventOpts}`;
+                if (prev) gEvent.value = prev;
             }
         };
 
-        // Habilita y filtra alojamientos disponibles según el evento seleccionado
-        const handleGuestEventChange = (currentLodging = '') => {
+        const handleGuestEventChange = (presetLodging = null) => {
+            if (presetLodging !== null) currentLodging = presetLodging;
             const gEvent = document.getElementById('g-event');
             const gLodging = document.getElementById('g-lodging');
             if (!gEvent || !gLodging) return;
@@ -861,7 +894,7 @@
             label.classList.add('capitalize');
 
             const firstDay = new Date(year, month, 1);
-            const startOffset = (firstDay.getDay() + 6) % 7; // Lunes = 0
+            const startOffset = (firstDay.getDay() + 6) % 7;
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             const todayStr = getTodayStr(0);
 
@@ -1153,9 +1186,25 @@
         };
 
         // ==================== RENDER: CASONA Y CABAÑAS ====================
+        const getLodgingGuests = (lodgingName, eventFilter = 'Todos') => {
+            return appData.guests.filter(g => {
+                if (g.lodging !== lodgingName) return false;
+                if (eventFilter === '__NONE__') return !g.eventId;
+                if (eventFilter !== 'Todos') return g.eventId === eventFilter;
+                return true;
+            });
+        };
+
+        const ensureBedsLength = (beds, count) => {
+            const arr = Array.isArray(beds) ? beds.slice(0, count) : [];
+            while (arr.length < count) arr.push(false);
+            return arr;
+        };
+
         const toggleBed = async (roomId, bedIdx) => {
             const room = appData.casona.find(r => r.id === roomId);
             if (!room) return;
+            room.beds = ensureBedsLength(room.beds, 4);
             room.beds[bedIdx] = !room.beds[bedIdx];
             saveLocalData();
             if (supabaseClient) {
@@ -1171,21 +1220,46 @@
         const renderCasona = () => {
             const grid = document.getElementById('casona-grid');
             if (!grid) return;
-            grid.innerHTML = appData.casona.map(r => `
-                <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h4 class="font-bold text-stone-900">${escapeHtml(r.name)}</h4>
-                        <span class="text-xs font-semibold text-stone-500">${r.beds.filter(Boolean).length}/4</span>
+            const evFilter = document.getElementById('filter-casona-event')?.value || 'Todos';
+
+            grid.innerHTML = appData.casona.map(r => {
+                const beds = ensureBedsLength(r.beds, 4);
+                const occupants = getLodgingGuests(r.name, evFilter);
+                const occupiedCount = Math.max(beds.filter(Boolean).length, occupants.length);
+
+                return `
+                    <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-3 flex flex-col justify-between">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <h4 class="font-bold text-stone-900">${escapeHtml(r.name)}</h4>
+                                <span class="text-xs font-semibold text-stone-500">${Math.min(occupiedCount, 4)}/4 camas</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                ${beds.map((occ, idx) => {
+                                    const guest = occupants[idx];
+                                    const isOccupied = occ || !!guest;
+                                    return `
+                                        <button onclick="toggleBed('${escapeHtml(r.id)}', ${idx})" class="py-2 px-2 rounded-xl text-xs font-semibold border transition-colors text-left ${isOccupied ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-700'}">
+                                            <span class="block text-[10px] uppercase opacity-75">Cama ${idx + 1}</span>
+                                            <span class="truncate block">${guest ? escapeHtml(guest.name) : (isOccupied ? 'Ocupada' : 'Libre')}</span>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <div class="border-t border-stone-100 pt-2.5 space-y-1">
+                            <span class="text-[10px] font-bold uppercase text-stone-400 block">Alojados (${occupants.length})</span>
+                            ${occupants.length ? occupants.map(g => `
+                                <div class="text-xs flex items-center justify-between gap-2 bg-stone-50 px-2 py-1 rounded-lg">
+                                    <span class="font-medium text-stone-800 truncate">${escapeHtml(g.name)}</span>
+                                    <span class="text-[10px] text-emerald-700 font-semibold shrink-0">${escapeHtml(getEventName(g.eventId))}</span>
+                                </div>
+                            `).join('') : `<p class="text-[11px] text-stone-400">Sin huéspedes asignados.</p>`}
+                        </div>
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        ${r.beds.map((occ, idx) => `
-                            <button onclick="toggleBed('${escapeHtml(r.id)}', ${idx})" class="py-2 rounded-xl text-xs font-semibold border transition-colors ${occ ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700'}">
-                                Cama ${idx + 1}: ${occ ? 'Ocup.' : 'Libre'}
-                            </button>
-                        `).join('')}
-                    </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         };
 
         const changeCabanaStatus = async (cabId, status) => {
@@ -1202,26 +1276,49 @@
         const renderCabanas = () => {
             const grid = document.getElementById('cabanas-grid');
             if (!grid) return;
+            const evFilter = document.getElementById('filter-cabanas-event')?.value || 'Todos';
             const badge = {
                 Disponible: 'bg-emerald-100 text-emerald-800',
                 Ocupada: 'bg-rose-100 text-rose-800',
                 Limpieza: 'bg-amber-100 text-amber-800',
                 Mantenimiento: 'bg-stone-200 text-stone-700'
             };
-            grid.innerHTML = appData.cabanas.map(c => `
-                <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex flex-col gap-3">
-                    <div class="flex items-center justify-between">
-                        <h4 class="font-bold text-stone-900">${escapeHtml(c.name)}</h4>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badge[c.status] || badge.Disponible}">${escapeHtml(c.status)}</span>
+
+            grid.innerHTML = appData.cabanas.map(c => {
+                const occupants = getLodgingGuests(c.name, evFilter);
+                const beds = [0, 1].map(idx => occupants[idx] || null);
+                const effectiveStatus = occupants.length > 0 && c.status === 'Disponible' ? 'Ocupada' : c.status;
+
+                return `
+                    <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex flex-col justify-between gap-3">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="font-bold text-stone-900">${escapeHtml(c.name)}</h4>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badge[effectiveStatus] || badge.Disponible}">${escapeHtml(effectiveStatus)}</span>
+                            </div>
+                            <div class="grid grid-cols-1 gap-1.5">
+                                ${beds.map((guest, idx) => `
+                                    <div class="px-2.5 py-1.5 rounded-xl border text-xs ${guest ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-700'}">
+                                        <span class="text-[10px] font-bold uppercase opacity-75 block">Cama ${idx + 1}</span>
+                                        <span class="font-semibold truncate block">${guest ? escapeHtml(guest.name) : 'Libre'}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ${occupants.length ? `
+                                <div class="text-[11px] text-stone-500">
+                                    Evento: <span class="font-semibold text-emerald-700">${escapeHtml(getEventName(occupants[0].eventId))}</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <select onchange="changeCabanaStatus('${escapeHtml(c.id)}', this.value)" class="text-xs bg-stone-50 border border-stone-200 rounded-lg px-2 py-1.5">
+                            <option value="Disponible" ${c.status === 'Disponible' ? 'selected' : ''}>Disponible</option>
+                            <option value="Ocupada" ${c.status === 'Ocupada' ? 'selected' : ''}>Ocupada</option>
+                            <option value="Limpieza" ${c.status === 'Limpieza' ? 'selected' : ''}>Limpieza</option>
+                            <option value="Mantenimiento" ${c.status === 'Mantenimiento' ? 'selected' : ''}>Mantenimiento</option>
+                        </select>
                     </div>
-                    <select onchange="changeCabanaStatus('${escapeHtml(c.id)}', this.value)" class="text-xs bg-stone-50 border border-stone-200 rounded-lg px-2 py-1.5">
-                        <option value="Disponible" ${c.status === 'Disponible' ? 'selected' : ''}>Disponible</option>
-                        <option value="Ocupada" ${c.status === 'Ocupada' ? 'selected' : ''}>Ocupada</option>
-                        <option value="Limpieza" ${c.status === 'Limpieza' ? 'selected' : ''}>Limpieza</option>
-                        <option value="Mantenimiento" ${c.status === 'Mantenimiento' ? 'selected' : ''}>Mantenimiento</option>
-                    </select>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         };
 
         // ==================== CRUD EVENTOS ====================
@@ -1263,7 +1360,6 @@
                 return showToast('La fecha de término no puede ser anterior al inicio.', 'error');
             }
 
-            // Regla: 1 evento por fecha (salvo el mismo evento que se está editando)
             const clash = appData.events.find(ev => {
                 if (ev.id === id || ev.status === 'Cancelado') return false;
                 const evEnd = ev.endDate || ev.startDate;
