@@ -192,7 +192,7 @@
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Nuevo Evento</span>
                 </button>
-                <button id="btn-header-add-guest" onclick="openGuestModal()" class="hidden bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl shadow-sm transition-all flex items-center gap-1.5">
+                <button id="btn-header-add-guest" onclick="openGuestModal()" class="hidden bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl shadow-sm transition-all flex items-center gap-1.5">
                     <i data-lucide="user-plus" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Agregar Persona</span>
                 </button>
@@ -283,7 +283,7 @@
                             <option value="Finalizado">Finalizados</option>
                             <option value="Cancelado">Cancelados</option>
                         </select>
-                        <button type="button" onclick="exportSelectedEvent()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-2">
+                        <button type="button" onclick="exportSelectedEvent()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-2">
                             <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Exportar Excel
                         </button>
                     </div>
@@ -428,9 +428,9 @@
                         <label class="block text-xs font-semibold text-stone-600 mb-1">Tipo</label>
                         <select id="ev-type" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white">
                             <option value="Retiro">Retiro</option>
-                            <option value="Matrimonio">Matrimonio</option>
                             <option value="Empresa">Empresa</option>
-                            <option value="Taller">Taller</option>
+                            <option value="Matrimonio">Matrimonio</option>
+                            <option value="Familiar">Familiar</option>
                             <option value="Otro">Otro</option>
                         </select>
                     </div>
@@ -490,10 +490,10 @@
                         <option value="Organizador">Organizador</option>
                     </select>
                     <div class="flex items-center gap-2">
-                        <button type="button" id="evg-export-btn" class="px-3.5 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50 flex items-center gap-1.5">
+                        <button type="button" id="evg-export-btn" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1.5">
                             <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Exportar Excel
                         </button>
-                        <button type="button" id="evg-add-btn" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold flex items-center gap-1.5">
+                        <button type="button" id="evg-add-btn" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1.5">
                             <i data-lucide="user-plus" class="w-4 h-4"></i> Agregar Persona
                         </button>
                     </div>
@@ -509,7 +509,6 @@
             <div class="px-6 py-4 bg-stone-900 text-white flex items-center justify-between gap-3">
                 <div class="min-w-0">
                     <h3 id="evd-name" class="font-bold text-base truncate">Detalle del Evento</h3>
-                    <p id="evd-dates" class="text-xs text-stone-400 truncate"></p>
                 </div>
                 <button type="button" onclick="closeModal('modal-event-detail')" class="text-stone-400 hover:text-white">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -518,7 +517,7 @@
             <div class="p-6 space-y-4 max-h-[82vh] overflow-y-auto text-sm">
                 <div class="flex flex-wrap items-center gap-2">
                     <span id="evd-type" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border"></span>
-                    <span id="evd-status" class="text-xs font-semibold text-stone-600 bg-stone-100 px-2.5 py-0.5 rounded-full"></span>
+                    <span id="evd-status" class="hidden text-xs font-semibold text-stone-600 bg-stone-100 px-2.5 py-0.5 rounded-full"></span>
                     <span id="evd-lodging" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full"></span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-stone-50 border border-stone-200 rounded-xl p-4">
@@ -527,6 +526,14 @@
                         <span id="evd-client" class="font-semibold text-stone-900"></span>
                     </div>
                     <div>
+                        <span class="text-[11px] uppercase font-bold text-stone-400 block">Fechas (inicio - término)</span>
+                        <span id="evd-dates" class="font-semibold text-stone-900"></span>
+                    </div>
+                    <div>
+                        <span class="text-[11px] uppercase font-bold text-stone-400 block">Duración total</span>
+                        <span id="evd-days" class="font-semibold text-stone-900"></span>
+                    </div>
+                    <div class="hidden">
                         <span class="text-[11px] uppercase font-bold text-stone-400 block">Teléfono</span>
                         <span id="evd-phone" class="font-semibold text-stone-900"></span>
                     </div>
@@ -534,7 +541,7 @@
                         <span class="text-[11px] uppercase font-bold text-stone-400 block">Personas estimadas / Inscritos</span>
                         <span id="evd-guests" class="font-semibold text-stone-900"></span>
                     </div>
-                    <div>
+                    <div class="hidden">
                         <span class="text-[11px] uppercase font-bold text-stone-400 block">Valor total</span>
                         <span id="evd-price" class="font-semibold text-emerald-700"></span>
                     </div>
@@ -545,8 +552,13 @@
                 </div>
                 <div class="flex flex-wrap justify-end gap-2 pt-2">
                     <button type="button" id="evd-guests-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-white">Ver Personas</button>
-                    <button type="button" id="evd-edit-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-800">Editar Evento</button>
-                    <button type="button" onclick="closeModal('modal-event-detail')" class="px-4 py-2 rounded-xl text-xs font-medium text-stone-600 hover:bg-stone-100">Cerrar</button>
+                    <button type="button" id="evd-edit-btn" class="hidden px-4 py-2 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-800">Editar Evento</button>
+                    <select id="evd-status-select" aria-label="Cambiar estado del evento" class="hidden px-3 py-2 rounded-xl text-xs font-semibold border border-stone-200 bg-white text-stone-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <option value="Cotizado">Estado: Cotizado</option>
+                        <option value="Confirmado">Estado: Confirmado</option>
+                        <option value="Finalizado">Estado: Finalizado</option>
+                        <option value="Cancelado">Estado: Cancelado</option>
+                    </select>
                 </div>
             </div>
         </div>
@@ -714,6 +726,17 @@
             const s = ev.startDate || '';
             const e = ev.endDate || s;
             return s === e ? s : `${s} al ${e}`;
+        };
+
+        const getEventDurationLabel = (ev) => {
+            const s = ev.startDate;
+            const e = ev.endDate || s;
+            if (!s || !e) return '-';
+            const startMs = Date.parse(`${s}T00:00:00`);
+            const endMs = Date.parse(`${e}T00:00:00`);
+            if (Number.isNaN(startMs) || Number.isNaN(endMs) || endMs < startMs) return '-';
+            const days = Math.round((endMs - startMs) / 86400000) + 1;
+            return days === 1 ? '1 día' : `${days} días`;
         };
 
         const getEventName = (eventId) => {
@@ -1158,7 +1181,6 @@
 
             const eventFilterKey = selectedEvent === '__NONE__' ? '' : selectedEvent;
 
-            // Contar personas ya asignadas a cada alojamiento en este evento (excluyendo a quien se está editando)
             const countAssignedInEvent = (lodgingName) => {
                 return appData.guests.filter(g =>
                     g.id !== editingId &&
@@ -1269,7 +1291,7 @@
                         <span class="text-[11px] font-bold ${isToday ? 'text-emerald-700' : 'text-stone-600'}">${day}</span>
                         <div class="flex flex-col gap-1 overflow-hidden">
                             ${dayEvents.map(ev => `
-                                <button type="button" onclick="openEventGuestsModal('${escapeHtml(ev.id)}')" class="w-full text-left text-[10px] font-semibold px-1.5 py-0.5 rounded-md border truncate hover:opacity-85 ${getEventColor(ev.id)}" title="${escapeHtml(ev.name)}">
+                                <button type="button" onclick="openEventDetailModal('${escapeHtml(ev.id)}', true)" class="w-full text-left text-[10px] font-semibold px-1.5 py-0.5 rounded-md border truncate hover:opacity-85 ${getEventColor(ev.id)}" title="${escapeHtml(ev.name)}">
                                     ${escapeHtml(ev.name)}
                                 </button>
                             `).join('')}
@@ -1284,7 +1306,6 @@
         const setReceptionFilter = (filterValue) => {
             const select = document.getElementById('rec-filter');
             if (!select) return;
-            // Si ya estaba filtrado por Por llegar o Ya llegaron y se vuelve a pinchar, vuelve a Todos
             if (select.value === filterValue && filterValue !== 'Todos') {
                 select.value = 'Todos';
             } else {
@@ -1325,7 +1346,6 @@
             const filter = document.getElementById('rec-filter')?.value || 'Todos';
             const roleFilter = document.getElementById('rec-role-filter')?.value || 'Todos';
 
-            // Resaltar visualmente la tarjeta activa
             const cardPending = document.getElementById('rec-card-pending');
             const cardArrived = document.getElementById('rec-card-arrived');
             const cardTotal = document.getElementById('rec-card-total');
@@ -1574,7 +1594,6 @@
                     .map(ev => ev.id)
             );
 
-            // Base de personas del evento seleccionado (para el conteo de dietas)
             const eventScopedGuests = appData.guests.filter(g => {
                 if (evFilter === '__TODAY__') return !!(g.eventId && activeTodayEventIds.has(g.eventId));
                 if (evFilter === '__NONE__') return !g.eventId;
@@ -1582,7 +1601,6 @@
                 return g.eventId === evFilter;
             });
 
-            // Renderizar conteo de dietas en Cocina (interactivo)
             const summaryEl = document.getElementById('kitchen-diet-summary');
             if (summaryEl) {
                 const counts = {
@@ -1872,42 +1890,78 @@
         };
 
         // ==================== CRUD EVENTOS ====================
-        const openEventDetailModal = (id) => {
-            const ev = appData.events.find(e => e.id === id);
-            if (!ev) return;
-            const count = appData.guests.filter(g => g.eventId === id).length;
-
-            document.getElementById('evd-name').textContent = ev.name;
-            document.getElementById('evd-dates').textContent = formatEventRange(ev);
-
-            const typeEl = document.getElementById('evd-type');
-            typeEl.textContent = ev.type || 'Evento';
-            typeEl.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${getEventColor(ev.id)}`;
-
+        const applyEventDetailStatusBadge = (status) => {
             const statusEl = document.getElementById('evd-status');
-            statusEl.textContent = ev.status || 'Sin estado';
+            statusEl.textContent = status || 'Sin estado';
             const detailStatusClasses = {
                 'Cotizado': 'text-xs font-bold text-amber-800 bg-amber-100 border border-amber-200 px-2.5 py-0.5 rounded-full',
                 'Confirmado': 'text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-200 px-2.5 py-0.5 rounded-full',
                 'Finalizado': 'text-xs font-bold text-sky-800 bg-sky-100 border border-sky-200 px-2.5 py-0.5 rounded-full',
                 'Cancelado': 'text-xs font-bold text-rose-800 bg-rose-100 border border-rose-200 px-2.5 py-0.5 rounded-full'
             };
-            statusEl.className = detailStatusClasses[ev.status] || 'text-xs font-semibold text-stone-600 bg-stone-100 px-2.5 py-0.5 rounded-full';
+            statusEl.className = detailStatusClasses[status] || 'text-xs font-semibold text-stone-600 bg-stone-100 px-2.5 py-0.5 rounded-full';
+        };
+
+        const handleQuickEventStatusChange = async (eventId, newStatus) => {
+            const ev = appData.events.find(e => e.id === eventId);
+            if (!ev) return;
+            ev.status = newStatus;
+            saveLocalData();
+            if (supabaseClient) {
+                try { await supabaseClient.from('events').upsert(mapEventToDb(ev)); } catch (_) {}
+            }
+            applyEventDetailStatusBadge(newStatus);
+            document.getElementById('evd-guests-btn').className = `px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${getEventActionButtonClass(newStatus)}`;
+            renderAll();
+            showToast(`Estado actualizado a ${newStatus}`, 'success');
+        };
+
+        const openEventDetailModal = (id, readOnly = false) => {
+            const ev = appData.events.find(e => e.id === id);
+            if (!ev) return;
+            const count = appData.guests.filter(g => g.eventId === id).length;
+
+            document.getElementById('evd-name').textContent = ev.name;
+            document.getElementById('evd-dates').textContent = formatEventRange(ev);
+            document.getElementById('evd-days').textContent = getEventDurationLabel(ev);
+
+            const typeEl = document.getElementById('evd-type');
+            typeEl.textContent = ev.type || 'Evento';
+            typeEl.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${getEventColor(ev.id)}`;
+
+            applyEventDetailStatusBadge(ev.status);
             document.getElementById('evd-lodging').textContent = ev.includesLodging ? 'Incluye alojamiento' : 'Sin alojamiento';
             document.getElementById('evd-client').textContent = ev.client || '-';
-            document.getElementById('evd-phone').textContent = ev.phone || '-';
+            document.getElementById('evd-phone').parentElement?.classList.add('hidden');
             document.getElementById('evd-guests').textContent = `${ev.guests || 0} estimadas / ${count} inscritos`;
-            document.getElementById('evd-price').textContent = formatCLP(ev.price);
+            document.getElementById('evd-price').parentElement?.classList.add('hidden');
             document.getElementById('evd-notes').textContent = ev.notes ? ev.notes : 'Sin notas registradas.';
-            document.getElementById('evd-guests-btn').className = `px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${getEventActionButtonClass(ev.status)}`;
-            document.getElementById('evd-guests-btn').onclick = () => {
+
+            const guestsBtn = document.getElementById('evd-guests-btn');
+            const editBtn = document.getElementById('evd-edit-btn');
+            const statusEl = document.getElementById('evd-status');
+            const statusSelect = document.getElementById('evd-status-select');
+
+            guestsBtn.classList.toggle('hidden', !!readOnly);
+            editBtn.classList.toggle('hidden', !!readOnly);
+            if (statusEl) statusEl.classList.toggle('hidden', !!readOnly);
+            if (statusSelect) statusSelect.classList.toggle('hidden', !!readOnly);
+
+            guestsBtn.className = `px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${getEventActionButtonClass(ev.status)} ${readOnly ? 'hidden' : ''}`;
+            guestsBtn.onclick = () => {
                 closeModal('modal-event-detail');
                 openEventGuestsModal(ev.id);
             };
-            document.getElementById('evd-edit-btn').onclick = () => {
+
+            editBtn.onclick = () => {
                 closeModal('modal-event-detail');
                 openEventModal(ev.id);
             };
+
+            if (statusSelect) {
+                statusSelect.value = ev.status || 'Cotizado';
+                statusSelect.onchange = (e) => handleQuickEventStatusChange(ev.id, e.target.value);
+            }
 
             document.getElementById('modal-event-detail').classList.remove('hidden');
             if (window.lucide) lucide.createIcons();
@@ -2064,7 +2118,6 @@
                     } else if (kitchenOnly) {
                         setGuestPersonalFieldsDisabled(true);
                     }
-                    // Ocultar campos no relevantes en modo Cocina (solo nombre, alojamiento y alimentación)
                     const hiddenInKitchenIds = ['g-doc', 'g-phone', 'g-event', 'g-role', 'g-email', 'g-emergency'];
                     hiddenInKitchenIds.forEach(fid => {
                         const fieldEl = document.getElementById(fid);
@@ -2072,7 +2125,6 @@
                             fieldEl.parentElement.classList.toggle('hidden', !!kitchenOnly);
                         }
                     });
-                    // Mantener nombre y alojamiento visibles pero solo lectura en modo Cocina
                     const nameEl = document.getElementById('g-name');
                     const lodgingEl = document.getElementById('g-lodging');
                     if (kitchenOnly) {
@@ -2082,7 +2134,6 @@
                 }
             } else {
                 document.getElementById('g-modal-title').textContent = 'Agregar Persona';
-                // Asegurar que todos los campos sean visibles al agregar una persona nueva
                 ['g-doc', 'g-phone', 'g-event', 'g-role', 'g-email', 'g-emergency'].forEach(fid => {
                     const fieldEl = document.getElementById(fid);
                     if (fieldEl && fieldEl.parentElement) {
