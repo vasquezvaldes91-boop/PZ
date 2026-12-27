@@ -1038,7 +1038,7 @@
 
         // Selectores de eventos y alojamientos
         const populateEventSelects = () => {
-            const eventOpts = appData.events.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)} (${escapeHtml(e.startDate)})</option>`).join('');
+            const eventOpts = appData.events.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)}</option>`).join('');
 
             const exportSel = document.getElementById('export-event-select');
             if (exportSel) {
