@@ -1039,6 +1039,10 @@
         // Selectores de eventos y alojamientos
         const populateEventSelects = () => {
             const eventOpts = appData.events.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)}</option>`).join('');
+            const confirmedEventOpts = appData.events
+                .filter(e => e.status === 'Confirmado')
+                .map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)}</option>`)
+                .join('');
 
             const exportSel = document.getElementById('export-event-select');
             if (exportSel) {
@@ -1052,21 +1056,21 @@
             const filterEv = document.getElementById('filter-guest-event');
             if (filterEv) {
                 const prev = filterEv.value || '__TODAY__';
-                filterEv.innerHTML = `<option value="__TODAY__">Evento de hoy</option><option value="Todos">Todos los eventos</option><option value="__NONE__">Sin evento / Particular</option>${eventOpts}`;
+                filterEv.innerHTML = `<option value="__TODAY__">Evento de hoy</option><option value="Todos">Todos los eventos confirmados</option><option value="__NONE__">Sin evento / Particular</option>${confirmedEventOpts}`;
                 filterEv.value = Array.from(filterEv.options).some(o => o.value === prev) ? prev : '__TODAY__';
             }
 
             const filterCasEv = document.getElementById('filter-casona-event');
             if (filterCasEv) {
                 const prev = filterCasEv.value || '__TODAY__';
-                filterCasEv.innerHTML = `<option value="__TODAY__">Evento de hoy</option><option value="Todos">Todos los eventos</option><option value="__NONE__">Sin evento / Particular</option>${eventOpts}`;
+                filterCasEv.innerHTML = `<option value="__TODAY__">Evento de hoy</option><option value="Todos">Todos los eventos confirmados</option><option value="__NONE__">Sin evento / Particular</option>${confirmedEventOpts}`;
                 filterCasEv.value = Array.from(filterCasEv.options).some(o => o.value === prev) ? prev : '__TODAY__';
             }
 
             const filterCabEv = document.getElementById('filter-cabanas-event');
             if (filterCabEv) {
                 const prev = filterCabEv.value || '__TODAY__';
-                filterCabEv.innerHTML = `<option value="__TODAY__">Evento de hoy</option><option value="Todos">Todos los eventos</option><option value="__NONE__">Sin evento / Particular</option>${eventOpts}`;
+                filterCabEv.innerHTML = `<option value="__TODAY__">Evento de hoy</option><option value="Todos">Todos los eventos confirmados</option><option value="__NONE__">Sin evento / Particular</option>${confirmedEventOpts}`;
                 filterCabEv.value = Array.from(filterCabEv.options).some(o => o.value === prev) ? prev : '__TODAY__';
             }
 
@@ -1248,7 +1252,7 @@
             const today = getTodayStr(0);
             const activeEventIds = new Set(
                 appData.events
-                    .filter(ev => ev.status !== 'Cancelado' && today >= ev.startDate && today <= (ev.endDate || ev.startDate))
+                    .filter(ev => ev.status === 'Confirmado' && today >= ev.startDate && today <= (ev.endDate || ev.startDate))
                     .map(ev => ev.id)
             );
             const todayGuests = appData.guests.filter(g => g.eventId && activeEventIds.has(g.eventId));
@@ -1502,9 +1506,14 @@
             if (!tbody) return;
 
             const today = getTodayStr(0);
+            const confirmedEventIds = new Set(
+                appData.events
+                    .filter(ev => ev.status === 'Confirmado')
+                    .map(ev => ev.id)
+            );
             const activeTodayEventIds = new Set(
                 appData.events
-                    .filter(ev => ev.status !== 'Cancelado' && today >= ev.startDate && today <= (ev.endDate || ev.startDate))
+                    .filter(ev => ev.status === 'Confirmado' && today >= ev.startDate && today <= (ev.endDate || ev.startDate))
                     .map(ev => ev.id)
             );
 
@@ -1512,8 +1521,8 @@
             const eventScopedGuests = appData.guests.filter(g => {
                 if (evFilter === '__TODAY__') return !!(g.eventId && activeTodayEventIds.has(g.eventId));
                 if (evFilter === '__NONE__') return !g.eventId;
-                if (evFilter !== 'Todos') return g.eventId === evFilter;
-                return true;
+                if (evFilter === 'Todos') return !!(g.eventId && confirmedEventIds.has(g.eventId));
+                return g.eventId === evFilter;
             });
 
             // Renderizar conteo de dietas en Cocina (interactivo)
@@ -1629,12 +1638,17 @@
             const today = getTodayStr(0);
             return new Set(
                 appData.events
-                    .filter(ev => ev.status !== 'Cancelado' && today >= ev.startDate && today <= (ev.endDate || ev.startDate))
+                    .filter(ev => ev.status === 'Confirmado' && today >= ev.startDate && today <= (ev.endDate || ev.startDate))
                     .map(ev => ev.id)
             );
         };
 
         const getLodgingGuests = (lodgingName, eventFilter = '__TODAY__', activeTodayEventIds = null) => {
+            const confirmedEventIds = new Set(
+                appData.events
+                    .filter(ev => ev.status === 'Confirmado')
+                    .map(ev => ev.id)
+            );
             return appData.guests.filter(g => {
                 if (g.lodging !== lodgingName) return false;
                 if (eventFilter === '__TODAY__') {
@@ -1642,8 +1656,8 @@
                     return !!(g.eventId && todayIds.has(g.eventId));
                 }
                 if (eventFilter === '__NONE__') return !g.eventId;
-                if (eventFilter !== 'Todos') return g.eventId === eventFilter;
-                return true;
+                if (eventFilter === 'Todos') return !!(g.eventId && confirmedEventIds.has(g.eventId));
+                return g.eventId === eventFilter;
             });
         };
 
